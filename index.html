@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flava Catering — Catering & Events in New Jersey</title>
+    <meta
+      name="description"
+      content="Full-service catering, planning, and event design for weddings, corporate gatherings, conferences, and private parties across New Jersey."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%23006bb6'><ellipse cx='32' cy='14' rx='9' ry='13'/><ellipse cx='50' cy='32' rx='13' ry='9'/><ellipse cx='32' cy='50' rx='9' ry='13'/><ellipse cx='14' cy='32' rx='13' ry='9'/></g><circle cx='32' cy='32' r='9' fill='%23f58426'/></svg>"
+    />
+    <style>
+      /* ---------- Tokens (Knicks palette) ---------- */
+      :root {
+        --bg: #f4f7fc;
+        --bg-2: #e3ecf7;
+        --ink: #002b5c;
+        --ink-2: #0a3d7a;
+        --muted: #506689;
+        --line: #c9d6ea;
+        --navy: #002b5c;
+        --navy-2: #001e44;
+        --blue: #006bb6;
+        --blue-2: #0086d3;
+        --blue-soft: #cfe5f5;
+        --orange: #f58426;
+        --orange-2: #d96d12;
+        --orange-soft: #fde2c5;
+        --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+        --sans: "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        --max: 1180px;
+        --reading: 720px;
+        --pad: clamp(1.25rem, 4vw, 3rem);
+        --radius: 10px;
+        --shadow-sm: 0 1px 2px rgba(0, 43, 92, 0.06), 0 6px 16px -8px rgba(0, 43, 92, 0.1);
+      }
+
+      /* ---------- Base ---------- */
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        color: var(--ink);
+        background: var(--bg);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      img { max-width: 100%; display: block; }
+      a { color: inherit; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px;
+        padding: 0; margin: -1px; overflow: hidden;
+        clip: rect(0,0,0,0); border: 0;
+      }
+      h1, h2, h3, h4 {
+        font-family: var(--serif);
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.05;
+        margin: 0 0 0.4em;
+        color: var(--ink);
+      }
+      h1 { font-size: clamp(3rem, 9vw, 6.5rem); }
+      h2 { font-size: clamp(2.25rem, 5vw, 3.75rem); }
+      h3 { font-size: clamp(1.6rem, 3vw, 2.25rem); }
+      p { margin: 0 0 1em; color: var(--ink-2); font-size: 1.05rem; }
+      .eyebrow {
+        font-family: var(--sans);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--orange-2);
+        margin: 0 0 1.25rem;
+      }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.85rem 1.6rem;
+        font: 600 0.95rem/1 var(--sans);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+      }
+      .btn-primary { background: var(--blue); color: #fff; }
+      .btn-primary:hover { background: var(--navy); transform: translateY(-1px); }
+      .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+      .btn-ghost:hover { background: var(--ink); color: #fff; }
+
+      /* ---------- Utility bar ---------- */
+      .utility-bar {
+        background: var(--navy);
+        color: #fff;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.55rem var(--pad);
+      }
+      .utility-bar a {
+        color: var(--orange-soft);
+        text-decoration: none;
+      }
+      .utility-bar a:hover { color: #fff; }
+
+      /* ---------- Header ---------- */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem var(--pad);
+        background: rgba(244, 247, 252, 0.93);
+        backdrop-filter: saturate(140%) blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+      }
+      .brand-mark svg { display: block; }
+      .brand-text { display: flex; flex-direction: column; line-height: 1; }
+      .brand-name {
+        font-family: var(--serif);
+        font-size: 1.55rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .brand-tag {
+        font-size: 0.7rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .primary-nav { display: flex; align-items: center; gap: 1.75rem; }
+      .primary-nav a {
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        color: var(--ink-2);
+        transition: color 0.15s ease;
+      }
+      .primary-nav a:hover { color: var(--blue); }
+      .primary-nav .nav-cta {
+        background: var(--blue);
+        color: #fff;
+        padding: 0.6rem 1.15rem;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 0.78rem;
+      }
+      .primary-nav .nav-cta:hover { background: var(--navy); color: #fff; }
+
+      .nav-toggle {
+        display: none;
+        width: 40px; height: 40px;
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        cursor: pointer;
+        position: relative;
+      }
+      .nav-toggle .bar {
+        position: absolute; left: 9px; right: 9px;
+        height: 2px; background: var(--ink);
+        transition: transform 0.2s ease, opacity 0.2s ease, top 0.2s ease;
+      }
+      .nav-toggle .bar:nth-child(2) { top: 13px; }
+      .nav-toggle .bar:nth-child(3) { top: 19px; }
+      .nav-toggle .bar:nth-child(4) { top: 25px; }
+      .nav-toggle[aria-expanded="true"] .bar:nth-child(2) { top: 19px; transform: rotate(45deg); }
+      .nav-toggle[aria-expanded="true"] .bar:nth-child(3) { opacity: 0; }
+      .nav-toggle[aria-expanded="true"] .bar:nth-child(4) { top: 19px; transform: rotate(-45deg); }
+
+      /* ---------- Containers ---------- */
+      .container {
+        max-width: var(--max);
+        margin: 0 auto;
+        padding: 0 var(--pad);
+      }
+      .reading {
+        max-width: var(--reading);
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      /* ---------- Hero (full-width, centered text only) ---------- */
+      .hero {
+        padding: clamp(5rem, 14vw, 10rem) var(--pad) clamp(4rem, 10vw, 7rem);
+        text-align: center;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(0, 107, 182, 0.07), transparent 60%),
+          radial-gradient(ellipse at 80% 80%, rgba(245, 132, 38, 0.07), transparent 50%),
+          var(--bg);
+      }
+      .hero h1 {
+        max-width: 12ch;
+        margin: 0 auto 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+      }
+      .hero h1 .accent { color: var(--blue); }
+      .hero .lede {
+        max-width: 60ch;
+        margin: 0 auto 2rem;
+        font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+        color: var(--ink-2);
+      }
+      .hero-actions {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+      }
+      .hero-rule {
+        display: block;
+        width: 60px;
+        height: 3px;
+        background: var(--blue);
+        margin: 0 auto 2rem;
+      }
+
+      /* ---------- Full-width text section ---------- */
+      .copy-section {
+        padding: clamp(4rem, 9vw, 7rem) var(--pad);
+        text-align: center;
+      }
+      .copy-section .reading h2 {
+        margin-bottom: 1.25rem;
+      }
+      .copy-section .reading p {
+        font-size: 1.1rem;
+      }
+      .copy-section.alt { background: var(--bg-2); }
+
+      .stat-row {
+        max-width: var(--max);
+        margin: 2.5rem auto 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        border-top: 1px solid var(--line);
+        padding-top: 2rem;
+      }
+      .stat-row > div { text-align: center; }
+      .stat-row strong {
+        display: block;
+        font-family: var(--serif);
+        font-size: 2.5rem;
+        font-weight: 600;
+        color: var(--blue);
+        line-height: 1;
+        margin-bottom: 0.25rem;
+      }
+      .stat-row span {
+        font-size: 0.85rem;
+        color: var(--muted);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      /* ---------- Section heading (centered) ---------- */
+      .section-heading {
+        text-align: center;
+        max-width: 760px;
+        margin: 0 auto clamp(2.5rem, 5vw, 4rem);
+        padding: 0 var(--pad);
+      }
+      .section-heading h2 { margin-bottom: 0.6rem; }
+      .section-heading p {
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      /* ---------- Gallery ---------- */
+      .gallery { padding: clamp(4rem, 8vw, 6rem) 0; }
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        grid-auto-rows: 200px;
+        gap: 1rem;
+        max-width: var(--max);
+        margin: 0 auto;
+        padding: 0 var(--pad);
+      }
+      .gallery-grid figure {
+        position: relative;
+        margin: 0;
+        border-radius: var(--radius);
+        overflow: hidden;
+        background-size: cover;
+        background-position: center;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.35s ease;
+      }
+      .gallery-grid figure::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 55%, rgba(0, 30, 68, 0.55));
+      }
+      .gallery-grid figure:hover { transform: translateY(-4px); }
+      .gallery-grid figcaption {
+        position: absolute;
+        left: 16px; bottom: 14px;
+        z-index: 1;
+        color: #fff;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .g-1 { grid-column: span 4; grid-row: span 2; background-image: url("https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=70"); }
+      .g-2 { grid-column: span 2; background-image: url("https://images.unsplash.com/photo-1452195100486-9cc805987862?auto=format&fit=crop&w=800&q=70"); }
+      .g-3 { grid-column: span 2; background-image: url("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=70"); }
+      .g-4 { grid-column: span 3; background-image: url("https://images.unsplash.com/photo-1464195244916-405fa0a82545?auto=format&fit=crop&w=900&q=70"); }
+      .g-5 { grid-column: span 3; background-image: url("https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=900&q=70"); }
+
+      /* ---------- Services (full-width stacked text blocks) ---------- */
+      .services {
+        background: var(--bg-2);
+        padding: clamp(4rem, 8vw, 6rem) 0;
+      }
+      .service-list {
+        max-width: var(--reading);
+        margin: 0 auto;
+        padding: 0 var(--pad);
+      }
+      .service {
+        text-align: center;
+        padding: clamp(2.5rem, 5vw, 4rem) 0;
+        border-top: 1px solid var(--line);
+      }
+      .service:first-child { border-top: none; padding-top: 0; }
+      .service .num {
+        font-family: var(--serif);
+        font-size: 1rem;
+        letter-spacing: 0.3em;
+        color: var(--blue);
+        margin-bottom: 0.75rem;
+      }
+      .service h3 {
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        margin-bottom: 0.75rem;
+      }
+      .service p {
+        max-width: 56ch;
+        margin: 0 auto;
+      }
+
+      /* ---------- Closing CTA ---------- */
+      .closing {
+        background: var(--navy);
+        color: #fff;
+        text-align: center;
+        padding: clamp(4rem, 9vw, 7rem) var(--pad);
+      }
+      .closing h2 { color: #fff; max-width: 16ch; margin: 0 auto 1rem; }
+      .closing p {
+        color: rgba(255, 255, 255, 0.78);
+        max-width: 50ch;
+        margin: 0 auto 2rem;
+        font-size: 1.1rem;
+      }
+      .closing .btn-primary { background: var(--orange); }
+      .closing .btn-primary:hover { background: var(--orange-2); }
+      .closing-meta {
+        margin-top: 2.5rem;
+        padding-top: 1.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .closing-meta a { color: #fff; text-decoration: none; }
+      .closing-meta a:hover { color: var(--orange-soft); }
+
+      /* ---------- Footer ---------- */
+      .site-footer {
+        background: var(--bg);
+        border-top: 1px solid var(--line);
+        padding: 2rem var(--pad);
+        text-align: center;
+      }
+      .site-footer a {
+        color: var(--ink-2);
+        text-decoration: none;
+        font-size: 0.85rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin: 0 0.75rem;
+      }
+      .site-footer a:hover { color: var(--blue); }
+      .site-footer .copy {
+        margin-top: 1rem;
+        font-size: 0.78rem;
+        color: var(--muted);
+        letter-spacing: 0.04em;
+      }
+
+      /* ---------- Reveal ---------- */
+      .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.7s ease, transform 0.7s ease;
+      }
+      .reveal.in { opacity: 1; transform: none; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        .reveal { opacity: 1; transform: none; }
+      }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 960px) {
+        .nav-toggle { display: block; }
+        .primary-nav {
+          position: absolute; top: 100%; left: 0; right: 0;
+          flex-direction: column; align-items: stretch;
+          gap: 0;
+          padding: 1rem var(--pad) 1.25rem;
+          background: var(--bg);
+          border-bottom: 1px solid var(--line);
+          box-shadow: var(--shadow-sm);
+          transform: translateY(-10px);
+          opacity: 0;
+          pointer-events: none;
+          transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .primary-nav a { padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
+        .primary-nav .nav-cta { margin-top: 0.75rem; text-align: center; }
+        .site-header.nav-open .primary-nav {
+          transform: translateY(0); opacity: 1; pointer-events: auto;
+        }
+        .stat-row { grid-template-columns: 1fr; gap: 1.5rem; }
+      }
+
+      @media (max-width: 640px) {
+        .utility-bar { font-size: 0.7rem; padding: 0.45rem var(--pad); }
+        .utility-bar a { display: none; }
+        .gallery-grid {
+          grid-template-columns: repeat(2, 1fr);
+          grid-auto-rows: 160px;
+        }
+        .g-1, .g-2, .g-3, .g-4, .g-5 {
+          grid-column: span 2;
+          grid-row: span 1;
+        }
+        .g-1 { grid-row: span 2; }
+        .brand-tag { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top utility bar -->
+    <div class="utility-bar">
+      <span>Serving New Jersey · Permitted &amp; Insured</span>
+      <a href="#contact">Book a tasting →</a>
+    </div>
+
+    <!-- Header -->
+    <header class="site-header" id="top">
+      <a href="#top" class="brand" aria-label="Flava Catering home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44">
+            <g fill="#006bb6">
+              <ellipse cx="32" cy="14" rx="9" ry="13" />
+              <ellipse cx="50" cy="32" rx="13" ry="9" />
+              <ellipse cx="32" cy="50" rx="9" ry="13" />
+              <ellipse cx="14" cy="32" rx="13" ry="9" />
+            </g>
+            <circle cx="32" cy="32" r="9" fill="#f58426" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Flava Catering</span>
+          <span class="brand-tag">Catering &amp; Events</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" aria-controls="primary-nav" aria-expanded="false">
+        <span class="sr-only">Toggle menu</span>
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="#top">Home</a>
+        <a href="#about">About Us</a>
+        <a href="#catering">Catering</a>
+        <a href="menu.html">Menu</a>
+        <a href="bartending.html">Bartending</a>
+        <a href="#contact" class="nav-cta">Contact Us</a>
+      </nav>
+    </header>
+
+    <!-- 1. HERO — full-width, centered text only -->
+    <section class="hero">
+      <p class="eyebrow reveal">New Jersey · Catering &amp; Events</p>
+      <h1 class="reveal">
+        Catering<br /><span class="accent">Like No Other</span>
+      </h1>
+      <span class="hero-rule"></span>
+      <p class="lede reveal">
+        Flava Catering brings together designers, planners, chefs, and
+        polished service staff to deliver New Jersey events you can depend
+        on — every detail tailored to the room you actually have.
+      </p>
+      <div class="hero-actions reveal">
+        <a href="#contact" class="btn btn-primary">Plan your event</a>
+        <a href="#catering" class="btn btn-ghost">Explore catering</a>
+      </div>
+    </section>
+
+    <!-- 2. VALUE PROPOSITION — full-width centered text -->
+    <section class="copy-section" id="about">
+      <div class="reading reveal">
+        <p class="eyebrow">About us</p>
+        <h2>Built for the day, the dish, and the room.</h2>
+        <p>
+          From three-course dinners to three-hundred-person weddings, we
+          design menus and service flows with one goal in mind: that the
+          night feels effortless from the inside. We listen first, propose
+          second, and adjust until every choice earns its place on the
+          plate.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. PERMITTED & INSURED — full-width centered text -->
+    <section class="copy-section alt">
+      <div class="reading reveal">
+        <p class="eyebrow">Permitted &amp; Insured</p>
+        <h2>A backbone of compliance and craft.</h2>
+        <p>
+          Every Flava event is built on rigorous food-safety standards,
+          full insurance, and a kitchen permitted by the State of New
+          Jersey — so the only thing left for you to do is enjoy the
+          night.
+        </p>
+      </div>
+      <div class="stat-row reveal">
+        <div><strong>10+</strong><span>Years in the field</span></div>
+        <div><strong>500+</strong><span>Events catered</span></div>
+        <div><strong>NJ</strong><span>Health-permitted</span></div>
+      </div>
+    </section>
+
+    <!-- 4. GALLERY — multi-column grid -->
+    <section class="gallery" id="gallery">
+      <header class="section-heading reveal">
+        <p class="eyebrow">Portfolio</p>
+        <h2>Catered with Flava</h2>
+        <p>
+          A taste of what we have plated, passed, and poured at recent
+          events across the state.
+        </p>
+      </header>
+      <div class="gallery-grid">
+        <figure class="g-1 reveal"><figcaption>Garden buffet</figcaption></figure>
+        <figure class="g-2 reveal"><figcaption>Cheese &amp; charcuterie</figcaption></figure>
+        <figure class="g-3 reveal"><figcaption>Plated tasting</figcaption></figure>
+        <figure class="g-4 reveal"><figcaption>Dessert tower</figcaption></figure>
+        <figure class="g-5 reveal"><figcaption>Open-air reception</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 5. SERVICES — stacked text-only blocks -->
+    <section class="services" id="catering">
+      <header class="section-heading reveal">
+        <p class="eyebrow">What we do</p>
+        <h2>Catering for every kind of room.</h2>
+      </header>
+      <div class="service-list">
+        <article class="service reveal">
+          <div class="num">01</div>
+          <h3>Corporate Catering</h3>
+          <p>
+            Breakfast spreads, working lunches, all-hands dinners, and
+            client receptions — delivered on time, plated with care, and
+            tailored to the dietary mix of your team.
+          </p>
+        </article>
+        <article class="service reveal">
+          <div class="num">02</div>
+          <h3>Events &amp; Parties</h3>
+          <p>
+            Birthdays, anniversaries, showers, holiday gatherings — we
+            design menus and service flows that match the room you
+            actually have, not the one in the brochure.
+          </p>
+        </article>
+        <article class="service reveal">
+          <div class="num">03</div>
+          <h3>Conferences &amp; Experiences</h3>
+          <p>
+            Multi-day conferences, brand activations, and immersive
+            dinners. We build menus that hold up across long days and
+            keep guests talking long after the last session.
+          </p>
+        </article>
+        <article class="service reveal">
+          <div class="num">04</div>
+          <h3>Weddings</h3>
+          <p>
+            From the welcome cocktail to the late-night bite, we cook,
+            plate, pour, and clear with a team that has done this
+            hundreds of times — so your day feels effortless from the
+            inside.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. CLOSING CTA -->
+    <section class="closing" id="contact">
+      <div class="reveal">
+        <p class="eyebrow" style="color: var(--orange);">Get in touch</p>
+        <h2>Let&rsquo;s plan something memorable.</h2>
+        <p>
+          Tell us about your event and we will follow up within one
+          business day with menu ideas and a clear quote.
+        </p>
+        <a href="mailto:hello@flavacatering.com" class="btn btn-primary"
+          >Email our team</a
+        >
+        <div class="closing-meta">
+          <a href="mailto:hello@flavacatering.com">hello@flavacatering.com</a>
+          &nbsp;·&nbsp;
+          <a href="tel:+19735550199">(973) 555-0199</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FOOTER — minimal -->
+    <footer class="site-footer">
+      <nav>
+        <a href="#top">Home</a>
+        <a href="#about">About Us</a>
+        <a href="#catering">Catering</a>
+        <a href="menu.html">Menu</a>
+        <a href="bartending.html">Bartending</a>
+        <a href="#contact">Contact Us</a>
+      </nav>
+      <p class="copy">
+        &copy; <span id="year"></span> Flava Catering · Permitted &amp;
+        Insured · New Jersey
+      </p>
+    </footer>
+
+    <script>
+      // Mobile nav
+      const header = document.querySelector(".site-header");
+      const toggle = document.querySelector(".nav-toggle");
+      const nav = document.getElementById("primary-nav");
+      if (toggle && header) {
+        toggle.addEventListener("click", () => {
+          const open = header.classList.toggle("nav-open");
+          toggle.setAttribute("aria-expanded", String(open));
+        });
+        nav.querySelectorAll("a").forEach((a) =>
+          a.addEventListener("click", () => {
+            header.classList.remove("nav-open");
+            toggle.setAttribute("aria-expanded", "false");
+          })
+        );
+      }
+
+      // Year
+      const yearEl = document.getElementById("year");
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      // Reveal on scroll
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("in");
+              io.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

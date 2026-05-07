@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Menu — Flava Catering</title>
+    <meta
+      name="description"
+      content="The Flava Catering menu — main entrees, sides, and desserts, available in small and large pans for events across New Jersey."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%23006bb6'><ellipse cx='32' cy='14' rx='9' ry='13'/><ellipse cx='50' cy='32' rx='13' ry='9'/><ellipse cx='32' cy='50' rx='9' ry='13'/><ellipse cx='14' cy='32' rx='13' ry='9'/></g><circle cx='32' cy='32' r='9' fill='%23f58426'/></svg>"
+    />
+    <style>
+      /* ---------- Tokens (Knicks palette) ---------- */
+      :root {
+        --bg: #f4f7fc;
+        --bg-2: #e3ecf7;
+        --ink: #002b5c;
+        --ink-2: #0a3d7a;
+        --muted: #506689;
+        --line: #c9d6ea;
+        --navy: #002b5c;
+        --navy-2: #001e44;
+        --blue: #006bb6;
+        --blue-2: #0086d3;
+        --blue-soft: #cfe5f5;
+        --orange: #f58426;
+        --orange-2: #d96d12;
+        --orange-soft: #fde2c5;
+        --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+        --sans: "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        --max: 1180px;
+        --reading: 720px;
+        --pad: clamp(1.25rem, 4vw, 3rem);
+        --radius: 10px;
+        --shadow-sm: 0 1px 2px rgba(0, 43, 92, 0.06), 0 6px 16px -8px rgba(0, 43, 92, 0.1);
+      }
+
+      /* ---------- Base ---------- */
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        color: var(--ink);
+        background: var(--bg);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      img { max-width: 100%; display: block; }
+      a { color: inherit; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px;
+        padding: 0; margin: -1px; overflow: hidden;
+        clip: rect(0,0,0,0); border: 0;
+      }
+      h1, h2, h3, h4 {
+        font-family: var(--serif);
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.1;
+        margin: 0 0 0.4em;
+        color: var(--ink);
+      }
+      h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+      h2 { font-size: clamp(1.9rem, 4vw, 2.75rem); }
+      p { margin: 0 0 1em; color: var(--ink-2); font-size: 1.05rem; }
+      .eyebrow {
+        font-family: var(--sans);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--orange-2);
+        margin: 0 0 1.25rem;
+      }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.85rem 1.6rem;
+        font: 600 0.95rem/1 var(--sans);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+      }
+      .btn-primary { background: var(--blue); color: #fff; }
+      .btn-primary:hover { background: var(--navy); transform: translateY(-1px); }
+      .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+      .btn-ghost:hover { background: var(--ink); color: #fff; }
+
+      /* ---------- Utility bar ---------- */
+      .utility-bar {
+        background: var(--navy);
+        color: #fff;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.55rem var(--pad);
+      }
+      .utility-bar a { color: var(--orange-soft); text-decoration: none; }
+      .utility-bar a:hover { color: #fff; }
+
+      /* ---------- Header ---------- */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem var(--pad);
+        background: rgba(244, 247, 252, 0.93);
+        backdrop-filter: saturate(140%) blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+      }
+      .brand-mark svg { display: block; }
+      .brand-text { display: flex; flex-direction: column; line-height: 1; }
+      .brand-name {
+        font-family: var(--serif);
+        font-size: 1.55rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .brand-tag {
+        font-size: 0.7rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .primary-nav { display: flex; align-items: center; gap: 1.75rem; }
+      .primary-nav a {
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        color: var(--ink-2);
+        transition: color 0.15s ease;
+      }
+      .primary-nav a:hover, .primary-nav a[aria-current="page"] { color: var(--blue); }
+      .primary-nav a[aria-current="page"] { font-weight: 600; }
+      .primary-nav .nav-cta {
+        background: var(--blue);
+        color: #fff;
+        padding: 0.6rem 1.15rem;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 0.78rem;
+      }
+      .primary-nav .nav-cta:hover { background: var(--navy); color: #fff; }
+
+      .nav-toggle {
+        display: none;
+        width: 40px; height: 40px;
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        cursor: pointer;
+        position: relative;
+      }
+      .nav-toggle .bar {
+        position: absolute; left: 9px; right: 9px;
+        height: 2px; background: var(--ink);
+        transition: transform 0.2s ease, opacity 0.2s ease, top 0.2s ease;
+      }
+      .nav-toggle .bar:nth-child(2) { top: 13px; }
+      .nav-toggle .bar:nth-child(3) { top: 19px; }
+      .nav-toggle .bar:nth-child(4) { top: 25px; }
+      .nav-toggle[aria-expanded="true"] .bar:nth-child(2) { top: 19px; transform: rotate(45deg); }
+      .nav-toggle[aria-expanded="true"] .bar:nth-child(3) { opacity: 0; }
+      .nav-toggle[aria-expanded="true"] .bar:nth-child(4) { top: 19px; transform: rotate(-45deg); }
+
+      /* ---------- Page hero (compact) ---------- */
+      .page-hero {
+        padding: clamp(3rem, 8vw, 5.5rem) var(--pad) clamp(2rem, 5vw, 3.5rem);
+        text-align: center;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(0, 107, 182, 0.07), transparent 60%),
+          var(--bg);
+      }
+      .page-hero h1 {
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+      }
+      .page-hero .lede {
+        max-width: 56ch;
+        margin: 0.75rem auto 0;
+        color: var(--ink-2);
+      }
+      .page-hero .rule {
+        display: block;
+        width: 60px;
+        height: 3px;
+        background: var(--blue);
+        margin: 1.25rem auto 0;
+      }
+
+      /* ---------- Menu sections ---------- */
+      .menu-section {
+        padding: clamp(3rem, 7vw, 5.5rem) var(--pad);
+      }
+      .menu-section.first { padding-top: clamp(3.5rem, 8vw, 6.5rem); }
+      .menu-section.alt { background: var(--bg-2); }
+      .menu-section-head {
+        text-align: center;
+        max-width: 760px;
+        margin: 0 auto clamp(2rem, 4vw, 3rem);
+      }
+      .menu-section-head h2 {
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.5rem;
+      }
+      .price-line {
+        font-family: var(--sans);
+        font-size: 0.82rem;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0;
+      }
+      .price-line .sep {
+        display: inline-block;
+        width: 1px;
+        height: 0.8em;
+        background: var(--line);
+        margin: 0 0.85rem;
+        vertical-align: middle;
+      }
+
+      .dish-grid {
+        max-width: var(--max);
+        margin: 0 auto;
+        display: grid;
+        gap: clamp(2rem, 3.5vw, 3rem) clamp(1.5rem, 3vw, 2.75rem);
+      }
+      .dish-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .dish-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+      .dish {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .dish-img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        background: linear-gradient(135deg, var(--blue-soft), var(--orange-soft));
+        transition: transform 0.35s ease;
+      }
+      .dish:hover .dish-img { transform: translateY(-3px); }
+      .dish-img.broken {
+        position: relative;
+      }
+      .dish-img.broken::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4), transparent 60%),
+          linear-gradient(135deg, var(--blue-soft), var(--orange-soft));
+        border-radius: var(--radius);
+      }
+      .dish-name {
+        font-family: var(--serif);
+        font-variant-caps: all-small-caps;
+        font-size: 1.2rem;
+        letter-spacing: 0.06em;
+        color: var(--ink);
+        margin: 1.1rem 0 0;
+        max-width: 22ch;
+        line-height: 1.25;
+      }
+
+      /* ---------- Closing CTA ---------- */
+      .closing {
+        background: var(--navy);
+        color: #fff;
+        text-align: center;
+        padding: clamp(4rem, 9vw, 7rem) var(--pad);
+      }
+      .closing h2 { color: #fff; max-width: 18ch; margin: 0 auto 1rem; }
+      .closing p {
+        color: rgba(255, 255, 255, 0.78);
+        max-width: 50ch;
+        margin: 0 auto 2rem;
+        font-size: 1.1rem;
+      }
+      .closing .btn-primary { background: var(--orange); }
+      .closing .btn-primary:hover { background: var(--orange-2); }
+      .closing-meta {
+        margin-top: 2.5rem;
+        padding-top: 1.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .closing-meta a { color: #fff; text-decoration: none; }
+      .closing-meta a:hover { color: var(--orange-soft); }
+
+      /* ---------- Footer ---------- */
+      .site-footer {
+        background: var(--bg);
+        border-top: 1px solid var(--line);
+        padding: 2rem var(--pad);
+        text-align: center;
+      }
+      .site-footer a {
+        color: var(--ink-2);
+        text-decoration: none;
+        font-size: 0.85rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin: 0 0.75rem;
+      }
+      .site-footer a:hover { color: var(--blue); }
+      .site-footer .copy {
+        margin-top: 1rem;
+        font-size: 0.78rem;
+        color: var(--muted);
+        letter-spacing: 0.04em;
+      }
+
+      /* ---------- Reveal ---------- */
+      .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.7s ease, transform 0.7s ease;
+      }
+      .reveal.in { opacity: 1; transform: none; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        .reveal { opacity: 1; transform: none; }
+      }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 960px) {
+        .nav-toggle { display: block; }
+        .primary-nav {
+          position: absolute; top: 100%; left: 0; right: 0;
+          flex-direction: column; align-items: stretch;
+          gap: 0;
+          padding: 1rem var(--pad) 1.25rem;
+          background: var(--bg);
+          border-bottom: 1px solid var(--line);
+          box-shadow: var(--shadow-sm);
+          transform: translateY(-10px);
+          opacity: 0;
+          pointer-events: none;
+          transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .primary-nav a { padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
+        .primary-nav .nav-cta { margin-top: 0.75rem; text-align: center; }
+        .site-header.nav-open .primary-nav {
+          transform: translateY(0); opacity: 1; pointer-events: auto;
+        }
+        .dish-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+        .dish-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+      }
+
+      @media (max-width: 540px) {
+        .utility-bar { font-size: 0.7rem; padding: 0.45rem var(--pad); }
+        .utility-bar a { display: none; }
+        .brand-tag { display: none; }
+        .dish-grid.cols-4, .dish-grid.cols-3 { grid-template-columns: 1fr; }
+        .dish-img { aspect-ratio: 4 / 3; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top utility bar -->
+    <div class="utility-bar">
+      <span>Serving New Jersey · Permitted &amp; Insured</span>
+      <a href="index.html#contact">Book a tasting →</a>
+    </div>
+
+    <!-- Header -->
+    <header class="site-header" id="top">
+      <a href="index.html" class="brand" aria-label="Flava Catering home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44">
+            <g fill="#006bb6">
+              <ellipse cx="32" cy="14" rx="9" ry="13" />
+              <ellipse cx="50" cy="32" rx="13" ry="9" />
+              <ellipse cx="32" cy="50" rx="9" ry="13" />
+              <ellipse cx="14" cy="32" rx="13" ry="9" />
+            </g>
+            <circle cx="32" cy="32" r="9" fill="#f58426" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Flava Catering</span>
+          <span class="brand-tag">Catering &amp; Events</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" aria-controls="primary-nav" aria-expanded="false">
+        <span class="sr-only">Toggle menu</span>
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="index.html#about">About Us</a>
+        <a href="index.html#catering">Catering</a>
+        <a href="menu.html" aria-current="page">Menu</a>
+        <a href="bartending.html">Bartending</a>
+        <a href="index.html#contact" class="nav-cta">Contact Us</a>
+      </nav>
+    </header>
+
+    <!-- MAIN ENTREES -->
+    <section class="menu-section first" id="main-entrees">
+      <header class="menu-section-head reveal">
+        <h2>Main Entrees</h2>
+        <p class="price-line">
+          Small pans · $70<span class="sep"></span>Large pans · $140
+        </p>
+      </header>
+      <div class="dish-grid cols-3">
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Cornflake-fried chicken tenders on a wire rack"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Cornflake Fried Chicken Tenders</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Grilled chicken breast with rosemary on a plate"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Grilled Chicken with Rosemary</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1432139509613-5c4255815697?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Pineapple barbeque chicken in a pan"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Pineapple Flavor Barbeque Chicken</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Buttermilk cajun fried chicken pieces"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Buttermilk Cajun Fried Chicken</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Pork chops with sauteed apples in a skillet"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Savory Apple Flavored Pork Chops</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1543339308-43e59d6b73a6?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Three-cheese mac and cheese with garlic breadcrumb topping"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Three Cheese Garlic Breadcrumbs Topped Mac &amp; Cheese</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SIDES -->
+    <section class="menu-section alt" id="sides">
+      <header class="menu-section-head reveal">
+        <h2>Sides</h2>
+        <p class="price-line">
+          Small pans · $50<span class="sep"></span>Large pans · $100
+        </p>
+      </header>
+      <div class="dish-grid cols-4">
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&amp;fit=crop&amp;w=600&amp;q=70"
+               alt="Seasoned collard greens in a serving bowl"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Seasoned Collard Greens</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1604152135912-04a022e23696?auto=format&amp;fit=crop&amp;w=600&amp;q=70"
+               alt="Roasted sweet potato cubes in a bowl"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Sweet Potatoes</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1576615278693-f8e095e37e01?auto=format&amp;fit=crop&amp;w=600&amp;q=70"
+               alt="Creamy mashed potatoes in a bowl with butter"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Creamy Mashed Potatoes</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&amp;fit=crop&amp;w=600&amp;q=70"
+               alt="Herbed roasted mixed vegetables on a plate"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Herbed Roasted Mixed Vegetables</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- DESSERTS -->
+    <section class="menu-section" id="desserts">
+      <header class="menu-section-head reveal">
+        <h2>Desserts</h2>
+        <p class="price-line">
+          Small pans · $40<span class="sep"></span>Large pans · $80
+        </p>
+      </header>
+      <div class="dish-grid cols-3">
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Banana pudding with vanilla wafers"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Banana Pudding</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Slice of vanilla cheesecake on a plate"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Vanilla Cheesecake</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Fresh chocolate chip cookies on a cooling rack"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Chocolate Chip Cookies</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="closing">
+      <div class="reveal">
+        <p class="eyebrow" style="color: var(--orange);">Ready to order</p>
+        <h2>Build your menu with us.</h2>
+        <p>
+          Mix and match pans across entrees, sides, and desserts. Tell us
+          your guest count and we will recommend portions and a quote
+          within one business day.
+        </p>
+        <a href="index.html#contact" class="btn btn-primary">Email our team</a>
+        <div class="closing-meta">
+          <a href="mailto:hello@flavacatering.com">hello@flavacatering.com</a>
+          &nbsp;·&nbsp;
+          <a href="tel:+19735550199">(973) 555-0199</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#about">About Us</a>
+        <a href="index.html#catering">Catering</a>
+        <a href="menu.html">Menu</a>
+        <a href="bartending.html">Bartending</a>
+        <a href="index.html#contact">Contact Us</a>
+      </nav>
+      <p class="copy">
+        &copy; <span id="year"></span> Flava Catering · Permitted &amp;
+        Insured · New Jersey
+      </p>
+    </footer>
+
+    <script>
+      const header = document.querySelector(".site-header");
+      const toggle = document.querySelector(".nav-toggle");
+      const nav = document.getElementById("primary-nav");
+      if (toggle && header) {
+        toggle.addEventListener("click", () => {
+          const open = header.classList.toggle("nav-open");
+          toggle.setAttribute("aria-expanded", String(open));
+        });
+        nav.querySelectorAll("a").forEach((a) =>
+          a.addEventListener("click", () => {
+            header.classList.remove("nav-open");
+            toggle.setAttribute("aria-expanded", "false");
+          })
+        );
+      }
+
+      const yearEl = document.getElementById("year");
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("in");
+              io.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

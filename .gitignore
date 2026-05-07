@@ -1,0 +1,11 @@
+# Claude Code local config (not part of the site)
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
