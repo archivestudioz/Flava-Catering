@@ -47,7 +47,7 @@
 
       /* ---------- Base ---------- */
       *, *::before, *::after { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
+      html { scroll-behavior: smooth; scroll-padding-top: 90px; }
       body {
         margin: 0;
         font-family: var(--sans);
@@ -213,27 +213,47 @@
         text-align: center;
       }
 
-      /* ---------- Hero (full-width, centered text only) ---------- */
+      /* ---------- Hero (video background) ---------- */
       .hero {
-        padding: clamp(5rem, 14vw, 10rem) var(--pad) clamp(4rem, 10vw, 7rem);
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        padding: clamp(6rem, 16vw, 11rem) var(--pad) clamp(5rem, 12vw, 8rem);
         text-align: center;
-        background:
-          radial-gradient(ellipse at 50% 0%, rgba(0, 107, 182, 0.07), transparent 60%),
-          radial-gradient(ellipse at 80% 80%, rgba(245, 132, 38, 0.07), transparent 50%),
-          var(--bg);
+        background: var(--navy);
+        color: #fff;
       }
+      .hero-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: -2;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          linear-gradient(180deg, rgba(0, 30, 68, 0.45), rgba(0, 30, 68, 0.7)),
+          radial-gradient(ellipse at 80% 90%, rgba(245, 132, 38, 0.18), transparent 55%);
+      }
+      .hero .eyebrow { color: var(--orange-soft); }
       .hero h1 {
         max-width: 12ch;
         margin: 0 auto 1.5rem;
         text-transform: uppercase;
         letter-spacing: -0.02em;
+        color: #fff;
       }
-      .hero h1 .accent { color: var(--blue); }
+      .hero h1 .accent { color: var(--orange); }
       .hero .lede {
         max-width: 60ch;
         margin: 0 auto 2rem;
         font-size: clamp(1.05rem, 1.5vw, 1.2rem);
-        color: var(--ink-2);
+        color: rgba(255, 255, 255, 0.88);
       }
       .hero-actions {
         display: inline-flex;
@@ -245,9 +265,11 @@
         display: block;
         width: 60px;
         height: 3px;
-        background: var(--blue);
+        background: var(--orange);
         margin: 0 auto 2rem;
       }
+      .hero .btn-ghost { color: #fff; border-color: rgba(255, 255, 255, 0.7); }
+      .hero .btn-ghost:hover { background: #fff; color: var(--ink); border-color: #fff; }
 
       /* ---------- Full-width text section ---------- */
       .copy-section {
@@ -277,7 +299,7 @@
         font-family: var(--serif);
         font-size: 2.5rem;
         font-weight: 600;
-        color: var(--blue);
+        color: var(--orange);
         line-height: 1;
         margin-bottom: 0.25rem;
       }
@@ -429,6 +451,80 @@
         letter-spacing: 0.04em;
       }
 
+      /* ---------- Inquiry form ---------- */
+      .contact-inner { max-width: 620px; margin: 0 auto; }
+      .inquiry-form {
+        margin: 2.25rem auto 0;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .inquiry-form .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .inquiry-form label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .inquiry-form label.full { grid-column: 1 / -1; }
+      .inquiry-form span {
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.72);
+      }
+      .inquiry-form input,
+      .inquiry-form select,
+      .inquiry-form textarea {
+        font: inherit;
+        font-size: 1rem;
+        font-family: var(--sans);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 8px;
+        padding: 0.75rem 0.9rem;
+        color: #fff;
+        width: 100%;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .inquiry-form input::placeholder,
+      .inquiry-form textarea::placeholder {
+        color: rgba(255, 255, 255, 0.38);
+      }
+      .inquiry-form select { color: #fff; }
+      .inquiry-form select option { color: #000; }
+      .inquiry-form input:focus,
+      .inquiry-form select:focus,
+      .inquiry-form textarea:focus {
+        outline: none;
+        border-color: var(--orange);
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .inquiry-form textarea { resize: vertical; min-height: 110px; }
+      .inquiry-form button[type="submit"] {
+        align-self: center;
+        margin-top: 0.75rem;
+        background: var(--orange);
+        color: #fff;
+      }
+      .inquiry-form button[type="submit"]:hover { background: var(--orange-2); }
+      .form-status {
+        margin: 0.75rem 0 0;
+        text-align: center;
+        font-size: 0.92rem;
+        color: rgba(255, 255, 255, 0.78);
+        min-height: 1.4em;
+      }
+      .form-status.error { color: var(--orange); }
+      @media (max-width: 540px) {
+        .inquiry-form .row { grid-template-columns: 1fr; }
+      }
+
       /* ---------- Reveal ---------- */
       .reveal {
         opacity: 0;
@@ -466,6 +562,7 @@
       }
 
       @media (max-width: 640px) {
+        html { scroll-padding-top: 76px; }
         .utility-bar { font-size: 0.7rem; padding: 0.45rem var(--pad); }
         .utility-bar a { display: none; }
         .gallery-grid {
@@ -478,6 +575,22 @@
         }
         .g-1 { grid-row: span 2; }
         .brand-tag { display: none; }
+
+        /* Disable autoplaying hero video on phones — saves data/battery,
+           poster image becomes the hero background instead. */
+        .hero-video { display: none; }
+        .hero {
+          background:
+            linear-gradient(180deg, rgba(0, 30, 68, 0.45), rgba(0, 30, 68, 0.7)),
+            url("https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=70")
+              center / cover no-repeat,
+            var(--navy);
+          padding: clamp(4.5rem, 14vw, 7rem) var(--pad) clamp(3.5rem, 10vw, 5rem);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hero-video { display: none; }
       }
     </style>
   </head>
@@ -523,8 +636,25 @@
       </nav>
     </header>
 
-    <!-- 1. HERO — full-width, centered text only -->
+    <!-- 1. HERO — full-width video background with centered text -->
     <section class="hero">
+      <video
+        class="hero-video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&amp;fit=crop&amp;w=1600&amp;q=70"
+      >
+        <!-- Drop a hero.mp4 in the project root to use your own footage. -->
+        <source src="hero.mp4" type="video/mp4" />
+        <source
+          src="https://videos.pexels.com/video-files/2620043/2620043-hd_1920_1080_25fps.mp4"
+          type="video/mp4"
+        />
+      </video>
+
       <p class="eyebrow reveal">New Jersey · Catering &amp; Events</p>
       <h1 class="reveal">
         Catering<br /><span class="accent">Like No Other</span>
@@ -545,13 +675,15 @@
     <section class="copy-section" id="about">
       <div class="reading reveal">
         <p class="eyebrow">About us</p>
-        <h2>Built for the day, the dish, and the room.</h2>
+        <h2>Meet Chef Suga Shane.</h2>
         <p>
-          From three-course dinners to three-hundred-person weddings, we
-          design menus and service flows with one goal in mind: that the
-          night feels effortless from the inside. We listen first, propose
-          second, and adjust until every choice earns its place on the
-          plate.
+          Owner and head chef of Flava Catering, Chef Suga Shane designs
+          menus and service flows for events across New Jersey — from
+          three-course dinners to three-hundred-person weddings. A
+          certified bartender with deep knowledge of wines and spirits,
+          he leads every event personally: listening first, proposing
+          second, and adjusting until every choice earns its place on
+          the plate.
         </p>
       </div>
     </section>
@@ -641,19 +773,69 @@
       </div>
     </section>
 
-    <!-- 6. CLOSING CTA -->
+    <!-- 6. CONTACT FORM -->
     <section class="closing" id="contact">
-      <div class="reveal">
+      <div class="reveal contact-inner">
         <p class="eyebrow" style="color: var(--orange);">Get in touch</p>
         <h2>Let&rsquo;s plan something memorable.</h2>
         <p>
-          Tell us about your event and we will follow up within one
-          business day with menu ideas and a clear quote.
+          Tell us about your event and Chef Suga Shane will follow up
+          within one business day with menu ideas and a clear quote.
         </p>
-        <a href="mailto:hello@flavacatering.com" class="btn btn-primary"
-          >Email our team</a
-        >
+
+        <form id="inquiry-form" class="inquiry-form" novalidate>
+          <div class="row">
+            <label>
+              <span>Your name</span>
+              <input type="text" name="name" autocomplete="name" required />
+            </label>
+            <label>
+              <span>Email</span>
+              <input type="email" name="email" autocomplete="email" required />
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              <span>Phone</span>
+              <input type="tel" name="phone" autocomplete="tel" />
+            </label>
+            <label>
+              <span>Event date</span>
+              <input type="date" name="date" />
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              <span>Guest count</span>
+              <input type="number" name="guests" min="1" inputmode="numeric" />
+            </label>
+            <label>
+              <span>Event type</span>
+              <select name="type">
+                <option value="">Select one…</option>
+                <option>Wedding</option>
+                <option>Corporate</option>
+                <option>Private party</option>
+                <option>Conference</option>
+                <option>Bartending only</option>
+                <option>Other</option>
+              </select>
+            </label>
+          </div>
+          <label class="full">
+            <span>Tell us about your event</span>
+            <textarea
+              name="message"
+              rows="4"
+              placeholder="Venue, vibe, dietary requests, anything else…"
+            ></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Send inquiry</button>
+          <p id="form-status" class="form-status" role="status"></p>
+        </form>
+
         <div class="closing-meta">
+          Or reach us directly:
           <a href="mailto:hello@flavacatering.com">hello@flavacatering.com</a>
           &nbsp;·&nbsp;
           <a href="tel:+19735550199">(973) 555-0199</a>
@@ -698,6 +880,52 @@
       // Year
       const yearEl = document.getElementById("year");
       if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      // Pause hero video when it's offscreen — saves CPU/battery while
+      // the user reads the rest of the page.
+      const heroVideo = document.querySelector(".hero-video");
+      if (heroVideo) {
+        const vio = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) heroVideo.play().catch(() => {});
+              else heroVideo.pause();
+            });
+          },
+          { threshold: 0.05 }
+        );
+        vio.observe(heroVideo);
+      }
+
+      // Inquiry form — opens user's email client with all fields pre-filled.
+      // To switch to Formspree later, replace handler with: form.action = 'https://formspree.io/f/YOUR_ID'; form.method = 'POST';
+      const form = document.getElementById("inquiry-form");
+      const status = document.getElementById("form-status");
+      const INBOX = "hello@flavacatering.com";
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          status.classList.remove("error");
+          status.textContent = "";
+          if (!form.reportValidity()) return;
+          const data = new FormData(form);
+          const labels = {
+            name: "Name", email: "Email", phone: "Phone",
+            date: "Event date", guests: "Guest count",
+            type: "Event type", message: "Message",
+          };
+          const lines = [];
+          for (const key of Object.keys(labels)) {
+            const v = (data.get(key) || "").toString().trim();
+            if (v) lines.push(`${labels[key]}: ${v}`);
+          }
+          const subject = `Event inquiry from ${data.get("name") || "—"}`;
+          const body = lines.join("\n") + "\n\n— Sent from flavacatering.com";
+          const href = `mailto:${INBOX}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+          status.textContent = "Opening your email app…";
+          window.location.href = href;
+        });
+      }
 
       // Reveal on scroll
       const io = new IntersectionObserver(

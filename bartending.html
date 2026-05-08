@@ -45,7 +45,7 @@
       }
 
       *, *::before, *::after { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
+      html { scroll-behavior: smooth; scroll-padding-top: 90px; }
       body {
         margin: 0;
         font-family: var(--sans);
@@ -217,10 +217,10 @@
         display: grid;
         gap: clamp(2rem, 3.5vw, 3rem) clamp(1.5rem, 3vw, 2.75rem);
       }
-      .dish-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-      .dish-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+      .dish-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dish-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-      .dish { display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .dish { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; min-width: 0; }
       .dish-img {
         width: 100%;
         aspect-ratio: 1 / 1;
@@ -248,6 +248,15 @@
         max-width: 28ch;
         margin: 0;
         line-height: 1.5;
+      }
+      .cocktail-note {
+        text-align: center;
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 1.1rem;
+        color: var(--muted);
+        margin: clamp(2.5rem, 4vw, 3.5rem) auto 0;
+        max-width: var(--reading);
       }
 
       /* ---------- Chef profile ---------- */
@@ -415,15 +424,25 @@
         .site-header.nav-open .primary-nav {
           transform: translateY(0); opacity: 1; pointer-events: auto;
         }
-        .dish-grid.cols-4, .dish-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+        .dish-grid.cols-4, .dish-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
+      @media (max-width: 640px) {
+        html { scroll-padding-top: 76px; }
+        .price-line .sep { display: block; height: 0; margin: 0.35rem 0; background: transparent; }
       }
 
       @media (max-width: 540px) {
         .utility-bar { font-size: 0.7rem; padding: 0.45rem var(--pad); }
         .utility-bar a { display: none; }
         .brand-tag { display: none; }
-        .dish-grid.cols-4, .dish-grid.cols-3 { grid-template-columns: 1fr; }
-        .dish-img { aspect-ratio: 4 / 3; }
+        /* Keep 2 columns on phone so users see more cocktails per scroll. */
+        .dish-grid.cols-4, .dish-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dish-grid { gap: 1.5rem 0.85rem; }
+        .dish-name { font-size: 1rem; margin-top: 0.7rem; }
+        .dish-desc { font-size: 0.82rem; }
+        .menu-section { padding: clamp(2.5rem, 6vw, 4rem) var(--pad); }
+        .menu-section-head h2 { font-size: 1.7rem; }
       }
     </style>
   </head>
@@ -467,44 +486,8 @@
       </nav>
     </header>
 
-    <!-- BAR PACKAGES -->
-    <section class="menu-section first" id="bar-packages">
-      <header class="menu-section-head reveal">
-        <h2>Bar Packages</h2>
-        <p class="price-line">
-          Per guest pricing<span class="sep"></span>4-hour service
-        </p>
-      </header>
-      <div class="dish-grid cols-3">
-        <figure class="dish reveal">
-          <img class="dish-img" loading="lazy"
-               src="https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
-               alt="Beer and wine bar setup"
-               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
-          <figcaption class="dish-name">Beer &amp; Wine</figcaption>
-          <p class="dish-desc">Craft beer, two house wines, sparkling for toasts. $25 per guest.</p>
-        </figure>
-        <figure class="dish reveal">
-          <img class="dish-img" loading="lazy"
-               src="https://images.unsplash.com/photo-1574484284002-952d92456975?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
-               alt="Full open bar setup with liquor and mixers"
-               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
-          <figcaption class="dish-name">Full Open Bar</figcaption>
-          <p class="dish-desc">Beer, wine, top-shelf liquor, mixers, and garnishes. $45 per guest.</p>
-        </figure>
-        <figure class="dish reveal">
-          <img class="dish-img" loading="lazy"
-               src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
-               alt="Signature cocktails on a bar"
-               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
-          <figcaption class="dish-name">Signature Cocktail Bar</figcaption>
-          <p class="dish-desc">Two custom cocktails designed for your event, plus beer and wine. $55 per guest.</p>
-        </figure>
-      </div>
-    </section>
-
     <!-- MEET THE BARTENDER -->
-    <section class="menu-section alt" id="meet-the-bartender">
+    <section class="menu-section first" id="meet-the-bartender">
       <div class="chef-grid reveal">
         <div class="chef-portrait" aria-hidden="true">
           <span class="chef-monogram">SS</span>
@@ -528,63 +511,64 @@
     </section>
 
     <!-- SIGNATURE COCKTAILS -->
-    <section class="menu-section" id="signature-cocktails">
+    <section class="menu-section alt" id="signature-cocktails">
       <header class="menu-section-head reveal">
         <h2>Signature Cocktails</h2>
-        <p class="price-line">
-          À la carte<span class="sep"></span>$14 per cocktail
-        </p>
+        <p class="price-line">À la carte</p>
       </header>
       <div class="dish-grid cols-3">
         <figure class="dish reveal">
           <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1623059508779-2542c6e83753?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Martini in a chilled coupe glass"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Assorted Martinis</figcaption>
+          <p class="dish-desc">Classic dry, dirty, vodka, espresso, and seasonal pours.</p>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
                src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
-               alt="Old Fashioned cocktail in a rocks glass"
+               alt="Old Fashioned whiskey cocktail in a rocks glass"
                onerror="this.classList.add('broken'); this.removeAttribute('src');" />
           <figcaption class="dish-name">Old Fashioned</figcaption>
-          <p class="dish-desc">Bourbon, demerara, orange peel, Angostura.</p>
-        </figure>
-        <figure class="dish reveal">
-          <img class="dish-img" loading="lazy"
-               src="https://images.unsplash.com/photo-1623059508779-2542c6e83753?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
-               alt="Espresso Martini topped with espresso beans"
-               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
-          <figcaption class="dish-name">Espresso Martini</figcaption>
-          <p class="dish-desc">Vodka, espresso, coffee liqueur, vanilla.</p>
-        </figure>
-        <figure class="dish reveal">
-          <img class="dish-img" loading="lazy"
-               src="https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
-               alt="Spicy Margarita with chili rim"
-               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
-          <figcaption class="dish-name">Spicy Margarita</figcaption>
-          <p class="dish-desc">Tequila, lime, jalapeño, agave, Tajín rim.</p>
+          <p class="dish-desc">Whiskey, demerara, orange peel, Angostura bitters.</p>
         </figure>
         <figure class="dish reveal">
           <img class="dish-img" loading="lazy"
                src="https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
-               alt="Mojito cocktail with mint"
+               alt="Lemon Drop martini with sugared rim"
                onerror="this.classList.add('broken'); this.removeAttribute('src');" />
-          <figcaption class="dish-name">Mojito</figcaption>
-          <p class="dish-desc">White rum, lime, mint, sugar, soda.</p>
+          <figcaption class="dish-name">Lemon Drop</figcaption>
+          <p class="dish-desc">Vodka, fresh lemon, simple syrup, sugared rim.</p>
         </figure>
         <figure class="dish reveal">
           <img class="dish-img" loading="lazy"
                src="https://images.unsplash.com/photo-1551751299-1b51cab2694c?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
-               alt="French 75 cocktail in a flute"
+               alt="Cosmopolitan cocktail in a martini glass"
                onerror="this.classList.add('broken'); this.removeAttribute('src');" />
-          <figcaption class="dish-name">French 75</figcaption>
-          <p class="dish-desc">Gin, lemon, simple, dry sparkling wine.</p>
+          <figcaption class="dish-name">Cosmopolitan</figcaption>
+          <p class="dish-desc">Vodka, triple sec, cranberry, fresh lime.</p>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img" loading="lazy"
+               src="https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               alt="Long Island Iced Tea with lemon"
+               onerror="this.classList.add('broken'); this.removeAttribute('src');" />
+          <figcaption class="dish-name">Long Island Iced Tea</figcaption>
+          <p class="dish-desc">Vodka, gin, rum, tequila, triple sec, cola, lemon.</p>
         </figure>
         <figure class="dish reveal">
           <img class="dish-img" loading="lazy"
                src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
-               alt="Aperol Spritz with orange slice"
+               alt="Strawberry daiquiri in a glass"
                onerror="this.classList.add('broken'); this.removeAttribute('src');" />
-          <figcaption class="dish-name">Aperol Spritz</figcaption>
-          <p class="dish-desc">Aperol, prosecco, soda, orange.</p>
+          <figcaption class="dish-name">Assorted Daiquiris</figcaption>
+          <p class="dish-desc">Classic and frozen — strawberry, mango, banana, lime.</p>
         </figure>
       </div>
+      <p class="cocktail-note reveal">
+        Other cocktails available upon request.
+      </p>
     </section>
 
     <!-- Closing CTA -->

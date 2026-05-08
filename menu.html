@@ -47,7 +47,7 @@
 
       /* ---------- Base ---------- */
       *, *::before, *::after { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
+      html { scroll-behavior: smooth; scroll-padding-top: 90px; }
       body {
         margin: 0;
         font-family: var(--sans);
@@ -263,14 +263,16 @@
         display: grid;
         gap: clamp(2rem, 3.5vw, 3rem) clamp(1.5rem, 3vw, 2.75rem);
       }
-      .dish-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-      .dish-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+      .dish-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dish-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
       .dish {
         display: flex;
         flex-direction: column;
         align-items: center;
         text-align: center;
+        width: 100%;
+        min-width: 0;
       }
       .dish-img {
         width: 100%;
@@ -393,12 +395,24 @@
         .dish-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
       }
 
+      @media (max-width: 640px) {
+        html { scroll-padding-top: 76px; }
+        .price-line .sep { display: block; height: 0; margin: 0.35rem 0; background: transparent; }
+      }
+
       @media (max-width: 540px) {
         .utility-bar { font-size: 0.7rem; padding: 0.45rem var(--pad); }
         .utility-bar a { display: none; }
         .brand-tag { display: none; }
-        .dish-grid.cols-4, .dish-grid.cols-3 { grid-template-columns: 1fr; }
-        .dish-img { aspect-ratio: 4 / 3; }
+        /* Keep 2 columns on phone so users see ~4 dishes per scroll
+           instead of 1. */
+        .dish-grid.cols-4, .dish-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dish-grid { gap: 1.25rem 0.85rem; }
+        .dish-name { font-size: 1rem; margin-top: 0.7rem; }
+        .menu-section { padding: clamp(2.25rem, 6vw, 3.5rem) var(--pad); }
+        .menu-section.first { padding-top: clamp(2.5rem, 7vw, 4rem); }
+        .menu-section-head { margin-bottom: 1.5rem; }
+        .menu-section-head h2 { font-size: 1.7rem; }
       }
     </style>
   </head>
