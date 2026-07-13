@@ -19,6 +19,7 @@
       type="image/svg+xml"
       href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%23006bb6'><ellipse cx='32' cy='14' rx='9' ry='13'/><ellipse cx='50' cy='32' rx='13' ry='9'/><ellipse cx='32' cy='50' rx='9' ry='13'/><ellipse cx='14' cy='32' rx='13' ry='9'/></g><circle cx='32' cy='32' r='9' fill='%23f58426'/></svg>"
     />
+    <link rel="stylesheet" href="assets/site.css" />
     <style>
       /* ---------- Tokens (Knicks palette) ---------- */
       :root {
@@ -504,7 +505,7 @@
         </figure>
         <figure class="dish reveal">
           <img class="dish-img" loading="lazy"
-               src="https://images.unsplash.com/photo-1543339308-43e59d6b73a6?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
+               src="assets/images/three-cheese-mac.jpg"
                alt="Three-cheese mac and cheese with garlic breadcrumb topping"
                onerror="this.classList.add('broken'); this.removeAttribute('src');" />
           <figcaption class="dish-name">Three Cheese Garlic Breadcrumbs Topped Mac &amp; Cheese</figcaption>
@@ -620,38 +621,6 @@
       </p>
     </footer>
 
-    <script>
-      const header = document.querySelector(".site-header");
-      const toggle = document.querySelector(".nav-toggle");
-      const nav = document.getElementById("primary-nav");
-      if (toggle && header) {
-        toggle.addEventListener("click", () => {
-          const open = header.classList.toggle("nav-open");
-          toggle.setAttribute("aria-expanded", String(open));
-        });
-        nav.querySelectorAll("a").forEach((a) =>
-          a.addEventListener("click", () => {
-            header.classList.remove("nav-open");
-            toggle.setAttribute("aria-expanded", "false");
-          })
-        );
-      }
-
-      const yearEl = document.getElementById("year");
-      if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              e.target.classList.add("in");
-              io.unobserve(e.target);
-            }
-          });
-        },
-        { threshold: 0.12 }
-      );
-      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-    </script>
+    <script src="assets/site.js" defer></script>
   </body>
 </html>

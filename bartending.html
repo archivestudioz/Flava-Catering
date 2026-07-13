@@ -19,6 +19,7 @@
       type="image/svg+xml"
       href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%23006bb6'><ellipse cx='32' cy='14' rx='9' ry='13'/><ellipse cx='50' cy='32' rx='13' ry='9'/><ellipse cx='32' cy='50' rx='9' ry='13'/><ellipse cx='14' cy='32' rx='13' ry='9'/></g><circle cx='32' cy='32' r='9' fill='%23f58426'/></svg>"
     />
+    <link rel="stylesheet" href="assets/site.css" />
     <style>
       :root {
         --bg: #f4f7fc;
@@ -285,6 +286,15 @@
         background: radial-gradient(circle at 28% 22%, rgba(255,255,255,0.18), transparent 60%);
         pointer-events: none;
       }
+      .chef-portrait img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 35%;
+        z-index: 2;
+      }
       .chef-monogram {
         font-family: var(--serif);
         font-size: clamp(4rem, 9vw, 7rem);
@@ -489,8 +499,14 @@
     <!-- MEET THE BARTENDER -->
     <section class="menu-section first" id="meet-the-bartender">
       <div class="chef-grid reveal">
-        <div class="chef-portrait" aria-hidden="true">
-          <span class="chef-monogram">SS</span>
+        <div class="chef-portrait">
+          <img
+            src="assets/images/chef-suga-shane.jpg"
+            alt="Chef Suga Shane pouring a cocktail over ice behind the bar"
+            loading="lazy"
+            width="1200"
+            height="1800"
+          />
         </div>
         <div class="chef-bio">
           <p class="eyebrow">Meet the bartender</p>
@@ -605,38 +621,6 @@
       </p>
     </footer>
 
-    <script>
-      const header = document.querySelector(".site-header");
-      const toggle = document.querySelector(".nav-toggle");
-      const nav = document.getElementById("primary-nav");
-      if (toggle && header) {
-        toggle.addEventListener("click", () => {
-          const open = header.classList.toggle("nav-open");
-          toggle.setAttribute("aria-expanded", String(open));
-        });
-        nav.querySelectorAll("a").forEach((a) =>
-          a.addEventListener("click", () => {
-            header.classList.remove("nav-open");
-            toggle.setAttribute("aria-expanded", "false");
-          })
-        );
-      }
-
-      const yearEl = document.getElementById("year");
-      if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              e.target.classList.add("in");
-              io.unobserve(e.target);
-            }
-          });
-        },
-        { threshold: 0.12 }
-      );
-      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-    </script>
+    <script src="assets/site.js" defer></script>
   </body>
 </html>

@@ -19,6 +19,7 @@
       type="image/svg+xml"
       href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%23006bb6'><ellipse cx='32' cy='14' rx='9' ry='13'/><ellipse cx='50' cy='32' rx='13' ry='9'/><ellipse cx='32' cy='50' rx='9' ry='13'/><ellipse cx='14' cy='32' rx='13' ry='9'/></g><circle cx='32' cy='32' r='9' fill='%23f58426'/></svg>"
     />
+    <link rel="stylesheet" href="assets/site.css" />
     <style>
       /* ---------- Tokens (Knicks palette) ---------- */
       :root {
@@ -701,8 +702,8 @@
         </p>
       </div>
       <div class="stat-row reveal">
-        <div><strong>10+</strong><span>Years in the field</span></div>
-        <div><strong>500+</strong><span>Events catered</span></div>
+        <div><strong data-count="10" data-suffix="+">10+</strong><span>Years in the field</span></div>
+        <div><strong data-count="500" data-suffix="+">500+</strong><span>Events catered</span></div>
         <div><strong>NJ</strong><span>Health-permitted</span></div>
       </div>
     </section>
@@ -859,87 +860,6 @@
       </p>
     </footer>
 
-    <script>
-      // Mobile nav
-      const header = document.querySelector(".site-header");
-      const toggle = document.querySelector(".nav-toggle");
-      const nav = document.getElementById("primary-nav");
-      if (toggle && header) {
-        toggle.addEventListener("click", () => {
-          const open = header.classList.toggle("nav-open");
-          toggle.setAttribute("aria-expanded", String(open));
-        });
-        nav.querySelectorAll("a").forEach((a) =>
-          a.addEventListener("click", () => {
-            header.classList.remove("nav-open");
-            toggle.setAttribute("aria-expanded", "false");
-          })
-        );
-      }
-
-      // Year
-      const yearEl = document.getElementById("year");
-      if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-      // Pause hero video when it's offscreen — saves CPU/battery while
-      // the user reads the rest of the page.
-      const heroVideo = document.querySelector(".hero-video");
-      if (heroVideo) {
-        const vio = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((e) => {
-              if (e.isIntersecting) heroVideo.play().catch(() => {});
-              else heroVideo.pause();
-            });
-          },
-          { threshold: 0.05 }
-        );
-        vio.observe(heroVideo);
-      }
-
-      // Inquiry form — opens user's email client with all fields pre-filled.
-      // To switch to Formspree later, replace handler with: form.action = 'https://formspree.io/f/YOUR_ID'; form.method = 'POST';
-      const form = document.getElementById("inquiry-form");
-      const status = document.getElementById("form-status");
-      const INBOX = "hello@flavacatering.com";
-      if (form) {
-        form.addEventListener("submit", (e) => {
-          e.preventDefault();
-          status.classList.remove("error");
-          status.textContent = "";
-          if (!form.reportValidity()) return;
-          const data = new FormData(form);
-          const labels = {
-            name: "Name", email: "Email", phone: "Phone",
-            date: "Event date", guests: "Guest count",
-            type: "Event type", message: "Message",
-          };
-          const lines = [];
-          for (const key of Object.keys(labels)) {
-            const v = (data.get(key) || "").toString().trim();
-            if (v) lines.push(`${labels[key]}: ${v}`);
-          }
-          const subject = `Event inquiry from ${data.get("name") || "—"}`;
-          const body = lines.join("\n") + "\n\n— Sent from flavacatering.com";
-          const href = `mailto:${INBOX}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-          status.textContent = "Opening your email app…";
-          window.location.href = href;
-        });
-      }
-
-      // Reveal on scroll
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              e.target.classList.add("in");
-              io.unobserve(e.target);
-            }
-          });
-        },
-        { threshold: 0.12 }
-      );
-      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-    </script>
+    <script src="assets/site.js" defer></script>
   </body>
 </html>
