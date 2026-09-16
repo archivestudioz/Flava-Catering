@@ -30,8 +30,10 @@
 .reveal { transition-delay: var(--reveal-delay, 0s); }
 
 /* ---------- Scrollspy: active in-page nav link ---------- */
-.primary-nav a.active { color: var(--blue); }
-.primary-nav a.active::after {
+/* Skip .nav-cta: it is a solid blue pill, so the blue "active" colour
+   would paint its label the same shade as its own background. */
+.primary-nav a.active:not(.nav-cta) { color: var(--blue); }
+.primary-nav a.active:not(.nav-cta)::after {
   content: "";
   display: block;
   height: 2px;
@@ -42,7 +44,7 @@
 }
 @keyframes navUnderline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (max-width: 960px) {
-  .primary-nav a.active::after { display: none; }
+  .primary-nav a.active:not(.nav-cta)::after { display: none; }
 }
 
 /* ---------- Back-to-top button ---------- */
