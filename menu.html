@@ -308,6 +308,29 @@
         line-height: 1.25;
       }
 
+      /* ---------- Sauces: listed only, not orderable by the pan ---------- */
+      .sauce-list {
+        list-style: none;
+        margin: 0 auto;
+        padding: 0;
+        max-width: 780px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 0.9rem;
+      }
+      .sauce-list li {
+        font-family: var(--serif);
+        font-variant-caps: all-small-caps;
+        font-size: 1.1rem;
+        letter-spacing: 0.06em;
+        color: var(--ink);
+        text-align: center;
+        padding: 1rem 1.1rem;
+        background: var(--bg-2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+
       /* ---------- Closing CTA ---------- */
       .closing {
         background: var(--navy);
@@ -464,7 +487,7 @@
       <header class="menu-section-head reveal">
         <h2>Main Entrees</h2>
         <p class="price-line">
-          Small pans · $70<span class="sep"></span>Large pans · $140
+          Small pans · $75<span class="sep"></span>Large pans · $150
         </p>
       </header>
       <div class="dish-grid cols-3">
@@ -510,6 +533,16 @@
                onerror="this.classList.add('broken'); this.removeAttribute('src');" />
           <figcaption class="dish-name">Three Cheese Garlic Breadcrumbs Topped Mac &amp; Cheese</figcaption>
         </figure>
+        <figure class="dish reveal">
+          <img class="dish-img broken"
+               alt="Baked ziti with melted cheese in a serving pan" />
+          <figcaption class="dish-name">Baked Ziti with Beef or Turkey</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img broken"
+               alt="Baked salmon fillets with herbs" />
+          <figcaption class="dish-name">Baked Salmon</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -518,7 +551,7 @@
       <header class="menu-section-head reveal">
         <h2>Sides</h2>
         <p class="price-line">
-          Small pans · $50<span class="sep"></span>Large pans · $100
+          Small pans · $60<span class="sep"></span>Large pans · $120
         </p>
       </header>
       <div class="dish-grid cols-4">
@@ -550,15 +583,36 @@
                onerror="this.classList.add('broken'); this.removeAttribute('src');" />
           <figcaption class="dish-name">Herbed Roasted Mixed Vegetables</figcaption>
         </figure>
+        <figure class="dish reveal">
+          <img class="dish-img broken"
+               alt="Seasoned rice in a serving bowl" />
+          <figcaption class="dish-name">Seasoned Rice</figcaption>
+        </figure>
       </div>
     </section>
 
+    <!-- SAUCES — listed for now; no pricing set yet, so no order buttons -->
+    <section class="menu-section" id="sauces">
+      <header class="menu-section-head reveal">
+        <h2>Sauces</h2>
+        <p class="price-line">Available as a side · ask us for pricing</p>
+      </header>
+      <ul class="sauce-list reveal">
+        <li>Lemon Butter Dill</li>
+        <li>Onion</li>
+        <li>Cream of Mushroom</li>
+        <li>Garlic</li>
+        <li>Curry</li>
+        <li>Jerk</li>
+      </ul>
+    </section>
+
     <!-- DESSERTS -->
-    <section class="menu-section" id="desserts">
+    <section class="menu-section alt" id="desserts">
       <header class="menu-section-head reveal">
         <h2>Desserts</h2>
         <p class="price-line">
-          Small pans · $40<span class="sep"></span>Large pans · $80
+          Small pans · $50<span class="sep"></span>Large pans · $100
         </p>
       </header>
       <div class="dish-grid cols-3">
@@ -581,7 +635,17 @@
                src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&amp;fit=crop&amp;w=700&amp;q=70"
                alt="Fresh chocolate chip cookies on a cooling rack"
                onerror="this.classList.add('broken'); this.removeAttribute('src');" />
-          <figcaption class="dish-name">Chocolate Chip Cookies</figcaption>
+          <figcaption class="dish-name">Assorted Chocolate Chip Cookies</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img broken"
+               alt="Fudge brownies cut into squares" />
+          <figcaption class="dish-name">Fudge Brownies</figcaption>
+        </figure>
+        <figure class="dish reveal">
+          <img class="dish-img broken"
+               alt="Pecan pie with a golden crust" />
+          <figcaption class="dish-name">Pecan Pies</figcaption>
         </figure>
       </div>
     </section>

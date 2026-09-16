@@ -9,3 +9,12 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Secrets — Square tokens must never be committed
+.env
+.env.*
+!.env.example
+
+# Node / Vercel
+node_modules/
+.vercel/
