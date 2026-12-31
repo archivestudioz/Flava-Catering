@@ -188,7 +188,7 @@ details.todo ol { list-style: decimal; padding-left: 20px; margin-top: 8px; colo
 .freshes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 14px; }
 .fresh { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; padding: 12px; }
 .fresh .cover { position: relative; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 11px; height: 190px; width: 116px; align-self: start; overflow: hidden; }
-.fresh .cover .reframe { width: 116px; height: 190px; display: block; } .fresh .cover .reframe.own { display: grid; } .fresh .cover iframe { pointer-events: none; transform: scale(.356); }
+.fresh .cover .reframe { width: 116px; height: 190px; display: block; } .fresh .cover .reframe.own { display: grid; } .fresh .cover iframe { pointer-events: none; transform: scale(.47); margin: -26px 0 0 -18px; }
 .fresh .reframe.own { background: var(--brand); display: grid; align-content: center; gap: 8px; padding: 12px; text-align: center; color: #fff; } .reframe.own b { font: 400 18px/1.1 var(--title); }
 .fresh > div { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; } .fresh h3 { font-size: 17px; line-height: 1.2; } .fresh .btn { margin-top: auto; width: 100%; }
 dialog:has(.rec) { width: min(1040px, calc(100vw - 24px)); overflow: hidden; }
@@ -196,7 +196,7 @@ dialog:has(.rec) { width: min(1040px, calc(100vw - 24px)); overflow: hidden; }
 .rec > header { padding: 18px 64px 14px 22px; border-bottom: 1px solid var(--line); } .rec h2 { font-size: 25px; }
 .recbody { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; overflow: hidden; }
 .recbody > * { overflow-y: auto; padding: 18px 22px 26px; } .recbody > aside { display: grid; gap: 14px; align-content: start; border-right: 1px solid var(--line); } .recbody aside .sub { margin-bottom: 4px; }
-.bigreel { width: 256px; height: 400px; overflow: hidden; border-radius: 14px; background: #000; } .bigreel iframe { width: 326px; height: 720px; border: 0; transform: scale(.785); transform-origin: 0 0; margin-top: -43px; display: block; }
+.bigreel { width: 256px; height: 318px; overflow: hidden; border-radius: 14px; background: #000; } .bigreel iframe { width: 326px; height: 720px; border: 0; transform: scale(.785); transform-origin: 0 0; margin-top: -43px; display: block; }
 .beats { margin-top: 14px; } .beats li { border-top: 1px solid var(--line); padding: 14px 0; }
 .beats .what { font-weight: 600; margin-top: 2px; } .beats .sayit { font-size: 19px; line-height: 1.35; margin: 7px 0 6px; }
 .beats mark { background: var(--orange); color: var(--line-ink); border-radius: 5px; padding: 0 5px; }
