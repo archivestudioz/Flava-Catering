@@ -103,7 +103,14 @@ function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add
 const rec = (id) => D.recs.find((r) => r.id === id);
 const cookOf = (id) => { if (get(`rm:${id}`)) return null; return get(`add:${id}`) || D.plan.cooks.find((c) => c.dishes.includes(id))?.id || null; };
 const cooks = () => D.plan.cooks.map((c) => ({ ...c, date: get(`mv:${c.id}`) || c.date, dishes: D.recs.filter((r) => cookOf(r.id) === c.id) })).sort((a, b) => a.date.localeCompare(b.date));
-const voices = () => D.plan.voices.map((v) => ({ ...v, date: get(`mv:${v.id}`) || v.date, items: v.items.filter((i) => !rec(i) || cookOf(i)) })).filter((v) => v.items.length);
+/** Archive needs about a week to cut a dish. One without a voice day of its own goes to the first day after that with room. */
+function voices() {
+  const all = D.plan.voices.map((v) => ({ ...v, date: get(`mv:${v.id}`) || v.date, items: v.items.filter((i) => !rec(i) || cookOf(i)) })).sort((a, b) => a.date.localeCompare(b.date));
+  const has = new Set(all.flatMap((v) => v.items));
+  for (const c of cooks()) for (const d of c.dishes) if (!has.has(d.id)) all.find((v) => v.date >= add(c.date, 8) && v.items.length < 4)?.items.push(d.id);
+  return all.filter((v) => v.items.length);
+}
+const nameOf = (id) => D.voice[id]?.title || rec(id)?.title || "";
 const status = (id) => get(`d:${id}`)?.s || "pending";
 /** When an approved reel goes up, once it's in the queue. */
 const queued = (id) => { const p = get(`p:${id}`); return p?.id && p.at ? new Date(p.at) : null; };
@@ -236,12 +243,12 @@ function panel(d) {
   const done = c ? ticks(c).done : 0;
   return `<aside class="card panel" aria-label="Selected day"><h2 aria-live="polite">${nice(d.iso)}</h2>
   ${c ? `<section style="display:grid;gap:16px"><div class="phead film"><h3>Cook and film ${many(c.dishes.length, "dish").replace("dishs", "dishes")}</h3><p>${clock(c.from)} to ${clock(c.to)}, your kitchen</p></div>${clash(c)}${light(c)}
-    ${c.dishes.length ? `<a class="btn main wide" href="#cook-${c.id}">${done ? `Open the shot list, ${done} filmed` : "Open the shot list"}</a><div>${c.dishes.map((x) => `<div class="dish"><h3>${esc(x.title)}</h3>${hook(x)}<button class="linkish" data-act="off" data-id="${x.id}">Take it off this day</button></div>`).join("")}</div>
+    ${c.dishes.length ? `<a class="btn main wide" href="#cook-${c.id}">${done ? `Open the shot list, ${done} filmed` : "Open the shot list"}</a><div>${c.dishes.map((x) => `<div class="dish"><h3><button class="titlebtn" data-act="dish" data-id="${x.id}">${esc(x.title)}</button></h3><p class="small soft">${x.shots.length} shots. ${length(D.scripts[x.id].seconds)}${x.ref ? `. From @${esc(x.ref.creator)}` : ""}</p>${hook(x)}<div class="two-btn"><button class="btn" data-act="dish" data-id="${x.id}">Script and shots</button><button class="btn" data-act="read" data-id="${x.id}">Teleprompter</button></div><details class="why" data-keep="why-${x.id}"><summary>Why this reel${icon("down")}</summary><div><p>${esc(x.why)}</p><p class="soft">Sells: ${esc(x.sells)}</p></div></details><button class="linkish" data-act="off" data-id="${x.id}">Take it off this day</button></div>`).join("")}</div>
     <div><p class="sub">Shopping list</p><ul class="buy">${[...new Set(c.dishes.flatMap((x) => x.buy))].map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>${refsOf(c).length ? `<div><p class="sub">Reels to learn from</p><ul class="refs">${refsOf(c).map(refCard).join("")}</ul></div>` : ""}` : `<p>Nothing to cook yet.</p><a class="btn main" href="#ideas">Pick a dish</a>`}${moveBox(c, "Move this cook day")}</section>` : ""}
-  ${v ? `<section style="display:grid;gap:16px"><div class="phead voice"><h3>Record ${many(v.items.length, "voiceover")}</h3><p>About ${v.items.length * 10} minutes, somewhere quiet</p></div><p class="small soft">One voice memo for each recipe. Leave a second or two between lines, then send them to Archive.</p><div>${v.items.map((i) => `<div class="vo"><h3>${esc(D.voice[i].title)}</h3>${D.voice[i].need ? `<p class="small soft">${esc(D.voice[i].need)}</p>` : ""}${readBtn(i)}</div>`).join("")}</div>${moveBox(v, "Move this voice day")}</section>` : ""}
+  ${v ? `<section style="display:grid;gap:16px"><div class="phead voice"><h3>Record ${many(v.items.length, "voiceover")}</h3><p>About ${v.items.length * 10} minutes, somewhere quiet</p></div><p class="small soft">One voice memo for each recipe. Leave a second or two between lines, then send them to Archive.</p><div>${v.items.map((i) => `<div class="vo"><h3>${esc(nameOf(i))}</h3>${D.voice[i]?.need ? `<p class="small soft">${esc(D.voice[i]?.need)}</p>` : ""}${readBtn(i)}</div>`).join("")}</div>${moveBox(v, "Move this voice day")}</section>` : ""}
   ${!works(d) ? `<p class="soft">Nothing to cook or record.</p>` : ""}${p ? `<p class="small"><span class="soft">Posting:</span> ${esc(p.title)}${p.time ? `, ${p.time}` : ""}</p>` : ""}</aside>`;
 }
-const readBtn = (i) => `<div class="plan-row" style="margin-top:9px;grid-template-columns:${ready(i) ? "1fr auto" : "auto"};justify-content:start">${ready(i) ? `<button class="btn" data-act="read" data-id="${i}">Read the script</button>` : ""}<button class="btn" data-act="voiced" data-id="${i}" aria-pressed="${!!get(`vo:${i}`)}">${get(`vo:${i}`) ? "Recorded" : "Mark recorded"}</button></div>`;
+const readBtn = (i) => `<div class="plan-row" style="margin-top:9px;grid-template-columns:${ready(i) ? "1fr auto" : "auto"};justify-content:start">${ready(i) ? `<button class="btn" data-act="read" data-id="${i}">Teleprompter</button>` : ""}<button class="btn" data-act="voiced" data-id="${i}" aria-pressed="${!!get(`vo:${i}`)}">${get(`vo:${i}`) ? "Recorded" : "Mark recorded"}</button></div>`;
 
 function plannerView() {
   const all = days();
@@ -253,23 +260,28 @@ function plannerView() {
   const after = beside ? -1 : list ? at : at + 6 - (at % 7);
   const cols = Array.from({ length: 7 }, (_, w) => (all.some((d, i) => i % 7 === w && works(d)) ? "minmax(0,1.7fr)" : all.some((d, i) => i % 7 === w && d.post) ? "minmax(0,1fr)" : "minmax(0,.55fr)")).join(" ");
   const notes = D.plan.notes.filter((n) => n.date >= today());
+  const fresh = ranked().filter((r) => !cookOf(r.id) && get(`rec:${r.id}`) !== "pass").slice(0, 6);
   const cell = (d, i) => {
     const num = list ? nice(d.iso, { weekday: "short", month: "short", day: "numeric" }) : i === 0 || d.iso.endsWith("-01") ? short(d.iso) : String(+d.iso.slice(8));
     const label = `<span class="d num ${d.iso === today() ? "now" : ""}">${num}${d.iso === today() ? "<em>Today</em>" : ""}</span>`;
     const goes = d.post ? `<span class="goes">Posts: <b>${esc(d.post.title)}</b></span>` : "";
     if (!works(d)) return list && !d.post ? "" : `<div class="pcell"><div class="pday">${label}<span>${goes}</span></div></div>`;
-    return `<div class="pcell" data-peek="${d.cook ? d.iso : ""}"><button class="pday" data-act="day" data-id="${d.iso}" aria-pressed="${d === day}" aria-label="${nice(d.iso)}: ${[d.cook && `cook ${d.cook.dishes.map((x) => x.title).join(" and ")}`, d.voice && `record ${many(d.voice.items.length, "voiceover")}`].filter(Boolean).join(", ")}">${label}<span>${d.cook ? `<span class="block film"><b>Cook ${d.cook.dishes.length}</b>${d.cook.dishes.map((x) => `<span style="display:block">${esc(x.title)}</span>`).join("") || "Pick a dish"}</span>` : ""}${d.voice ? `<span class="block voice"><b>Record ${d.voice.items.length}</b>${d.voice.items.map((x) => `<span style="display:block">${esc(D.voice[x].title)}</span>`).join("")}</span>` : ""}${goes}</span></button></div>`;
+    return `<div class="pcell" data-peek="${d.cook ? d.iso : ""}"><button class="pday" data-act="day" data-id="${d.iso}" aria-pressed="${d === day}" aria-label="${nice(d.iso)}: ${[d.cook && `cook ${d.cook.dishes.map((x) => x.title).join(" and ")}`, d.voice && `record ${many(d.voice.items.length, "voiceover")}`].filter(Boolean).join(", ")}">${label}<span>${d.cook ? `<span class="block film"><b>Cook ${d.cook.dishes.length}</b>${d.cook.dishes.map((x) => `<span style="display:block">${esc(x.title)}</span>`).join("") || "Pick a dish"}</span>` : ""}${d.voice ? `<span class="block voice"><b>Record ${d.voice.items.length}</b>${d.voice.items.map((x) => `<span style="display:block">${esc(nameOf(x))}</span>`).join("")}</span>` : ""}${goes}</span></button></div>`;
   };
-  const toRead = voices().flatMap((v) => v.items.map((i) => ({ i, v }))).filter(({ i }) => ready(i) && !get(`vo:${i}`));
-  const loose = Object.keys(D.scripts).filter((i) => !D.plan.voices.some((v) => v.items.includes(i)) && !get(`vo:${i}`));
-  const row = (i, when) => `<li class="scriptrow"><div><h3>${esc(D.voice[i].title)}</h3><p class="small soft">${when}. ${length(D.scripts[i].seconds)}.${D.voice[i].need ? ` ${esc(D.voice[i].need)}` : ""}</p><p class="small">“${esc(D.scripts[i].lines[0][1])}”</p></div><button class="btn" data-act="read" data-id="${i}" aria-label="Read the script: ${esc(D.voice[i].title)}">Read the script</button></li>`;
+  const toRead = voices().flatMap((v) => v.items.map((i) => ({ i, v }))).filter(({ i }) => !rec(i) && ready(i) && !get(`vo:${i}`));
+  const later = cooks().filter((c) => c.date >= today()).map((c) => ({ c, items: c.dishes.filter((d) => !get(`vo:${d.id}`)) })).filter((x) => x.items.length);
+  const loose = Object.keys(D.scripts).filter((i) => !rec(i) && !D.plan.voices.some((v) => v.items.includes(i)) && !get(`vo:${i}`));
+  const row = (i, when) => `<li class="scriptrow"><div><h3>${esc(nameOf(i))}</h3><p class="small soft">${when}. ${length(D.scripts[i].seconds)}.${D.voice[i]?.need ? ` ${esc(D.voice[i]?.need)}` : ""}</p><p class="small">“${esc(D.scripts[i].lines[0][1])}”</p></div><button class="btn" data-act="read" data-id="${i}" aria-label="Open the teleprompter: ${esc(nameOf(i))}">Open teleprompter</button></li>`;
   return `<header class="head"><div><h1>Planner</h1><p>When to cook, and when to record your voice. Archive does the editing and the posting.</p></div><button class="btn" data-act="ics">Add these days to my calendar</button></header>
-  <ul class="rules"><li><span class="sw film"></span><span><b>Cook on Sundays</b> <span class="soft">Two dishes in one afternoon</span></span></li><li><span class="sw voice"></span><span><b>Record on Mondays</b> <span class="soft">Two or three voice memos</span></span></li></ul>
-  ${toRead.length || loose.length ? `<section class="card scripts"><h2>Scripts to record</h2><p class="soft small" style="margin:4px 0 14px">These are filmed and cut. They only need your voice, so do them before you cook anything new.</p><ul>${toRead.slice(0, 2).map(({ i, v }) => row(i, `Record ${short(v.date)}`)).join("")}</ul>${toRead.length > 2 || loose.length ? `<details class="why"><summary>${many(toRead.length - Math.min(2, toRead.length) + loose.length, "more script")}${icon("down")}</summary><ul>${toRead.slice(2).map(({ i, v }) => row(i, `Record ${short(v.date)}`)).join("")}${loose.map((i) => row(i, "No day yet")).join("")}</ul></details>` : ""}</section>` : ""}
+  <ul class="rules"><li><span class="sw film"></span><span><b>Cook on Sundays</b> <span class="soft">Two dishes in one afternoon</span></span></li><li><span class="sw voice"></span><span><b>Record on Mondays</b> <span class="soft">Two to four voice memos</span></span></li></ul>
+  ${toRead.length || loose.length || later.length ? `<section class="card scripts"><h2>Scripts to record</h2><p class="soft small" style="margin:4px 0 14px">These are filmed and cut. They only need your voice, so do them before you cook anything new.</p><ul>${toRead.slice(0, 2).map(({ i, v }) => row(i, `Record ${short(v.date)}`)).join("")}</ul>${toRead.length > 2 || loose.length ? `<details class="why"><summary>${many(toRead.length - Math.min(2, toRead.length) + loose.length, "more script")}${icon("down")}</summary><ul>${toRead.slice(2).map(({ i, v }) => row(i, `Record ${short(v.date)}`)).join("")}${loose.map((i) => row(i, "No day yet")).join("")}</ul></details>` : ""}${later.length ? `<details class="why" data-keep="later"><summary>Scripts for your cook days, ${later.reduce((n, x) => n + x.items.length, 0)} ready${icon("down")}</summary>${later.map(({ c, items }) => `<h3 class="sub" style="margin:14px 0 6px">Cook ${short(c.date)}</h3><ul>${items.map((d) => row(d.id, `Film ${short(c.date)}`)).join("")}</ul>`).join("")}</details>` : ""}</section>` : ""}
+  
   <div class="plan ${beside ? "beside" : ""}"><section><h2 style="margin-bottom:12px">${short(all[0].iso)} to ${short(all.at(-1).iso)}</h2>${list ? "" : `<div class="dow" style="grid-template-columns:${cols}" aria-hidden="true">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<span>${d}</span>`).join("")}</div>`}
   <div class="pgrid ${list ? "list" : ""}" ${list ? "" : `style="grid-template-columns:${cols}"`}>${all.map((d, i) => cell(d, i) + (i === after ? `<div class="under">${panel(day)}</div>` : "")).join("")}</div>
-  ${notes.length ? `<div class="section"><h2>Also to do</h2><div class="two">${notes.map((n) => `<details class="todo"><summary><span>${short(n.date)}</span>${esc(n.title)}${icon("down")}</summary><div><p>${esc(n.text)}</p><ol>${n.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div></details>`).join("")}</div></div>` : ""}</section>${beside ? `<div class="panel-wrap">${panel(day)}</div>` : ""}</div>`;
+  ${notes.length ? `<div class="section"><h2>Also to do</h2><div class="two">${notes.map((n) => `<details class="todo"><summary><span>${short(n.date)}</span>${esc(n.title)}${icon("down")}</summary><div><p>${esc(n.text)}</p><ol>${n.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div></details>`).join("")}</div></div>` : ""}</section>${beside ? `<div class="panel-wrap">${panel(day)}</div>` : ""}</div>
+  ${fresh.length ? `<section class="section" aria-labelledby="fresh"><div class="freshhead"><h2 id="fresh">Recommended, not planned yet</h2><a class="linkish" href="#ideas">See every idea</a></div><p class="soft small" style="margin:-6px 0 14px">Open one for its script and what to film, then add it to a cook day.</p><div class="freshes">${fresh.map(freshCard).join("")}</div></section>` : ""}`;
 }
+const freshCard = (r) => `<article class="card fresh"><button class="cover" data-act="dish" data-id="${r.id}" aria-label="Open the script and shots: ${esc(r.title)}">${r.ref ? `<span class="reframe"><iframe loading="lazy" tabindex="-1" src="https://www.instagram.com/reel/${esc(r.ref.id)}/embed/" title="" scrolling="no"></iframe></span>` : `<span class="reframe own"><b>${esc(r.hook.screen)}</b><small>From your own menu</small></span>`}</button><div><span class="tag">${kindOf(r)}</span><h3>${esc(r.title)}</h3><p class="small">“${esc(r.hook.say)}”</p><p class="small soft">${r.shots.length} shots. ${length(D.scripts[r.id].seconds)}</p><button class="btn" data-act="dish" data-id="${r.id}">Script and shots</button></div></article>`;
 
 let peekTimer;
 function peek(cell) {
@@ -302,12 +314,13 @@ function shotsView(id) {
   const t = ticks(c);
   let n = 0;
   return `${back}<header class="head"><div><h1>${nice(c.date)}</h1><p>${many(c.dishes.length, "dish").replace("dishs", "dishes")} in ${t.of} shots, ${clock(c.from)} to ${clock(c.to)}. <b style="color:var(--fg)" role="status">${t.done} of ${t.of} filmed.</b></p></div></header>
-  <div class="cookcols"><div class="shots">${c.dishes.map((d) => `<section class="card shotcard"><h2>${esc(d.title)}</h2><p class="small soft">${esc(d.time)}</p><ol>${d.shots.map((s, i) => { n++; const on = !!get(`t:${d.id}:${i}`); return `<li><button class="tick" data-act="tick" data-id="t:${d.id}:${i}" aria-pressed="${on}"><i aria-hidden="true">${on ? "✓" : n}</i><span><b>${esc(s.what)}</b><span>${esc(s.how)}</span></span></button></li>`; }).join("")}</ol></section>`).join("")}</div>
+  <div class="cookcols"><div class="shots">${c.dishes.map((d) => `<section class="card shotcard"><div class="shothead"><div><h2>${esc(d.title)}</h2><p class="small soft">${esc(d.time)}. The words go over the shots later, so just film.</p></div><button class="btn" data-act="read" data-id="${d.id}">Open teleprompter</button></div><ol>${d.shots.map((s, i) => { n++; const on = !!get(`t:${d.id}:${i}`); return `<li><button class="tick" data-act="tick" data-id="t:${d.id}:${i}" aria-pressed="${on}"><i aria-hidden="true">${on ? "✓" : n}</i><span><b>${esc(s.what)}</b><span>${esc(s.how)}</span>${s.say ? `<q>${esc(s.say)}</q>` : `<span>No words on this one.</span>`}</span></button></li>`; }).join("")}</ol></section>`).join("")}</div>
   <aside class="card panel" aria-label="About the day">${light(c)}<div><p class="sub">How to hold the phone</p><p>Upright, lens wiped, never sideways. Keep each shot going for 5 seconds after the good part.</p></div><div><p class="sub">Shopping list</p><ul class="buy">${[...new Set(c.dishes.flatMap((x) => x.buy))].map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>${c.dishes.map((d) => `<div><p class="sub">${esc(d.title)}</p>${hook(d)}</div>`).join("")}${refsOf(c).length ? `<div><p class="sub">Reels to learn from</p><ul class="refs">${refsOf(c).map(refCard).join("")}</ul></div>` : ""}<div><p class="sub">When you're done</p><p>Make one Drive folder for each dish, named after the dish, and put every clip in it.</p></div></aside></div>`;
 }
 
 // ---------------------------------------------------------------- what to cook
 
+const kindOf = (r) => ({ cookie: "Cookie", main: "Main", side: "Side or tray", dessert: "Dessert" })[r.kind];
 const KINDS = { cookie: "Cookies", main: "Mains", side: "Sides and trays", dessert: "Desserts" };
 /** Archive's order to start with, then moved by what Shane loves and passes on. */
 function ranked() {
@@ -330,7 +343,7 @@ function ideasView() {
   const top = Math.max(...D.views.map((v) => v.n));
   const [best, second] = [...D.views].sort((a, b) => b.n - a.n);
   return `<header class="head"><div><h1>What to cook</h1><p>Ideas picked for your kitchen: your menu, your numbers and what soul food pages are getting likes for. Tap Love it or Not for me and the order changes.</p></div></header>
-  ${picks.length ? `<section class="group"><header><h2>Next up, not planned yet</h2></header><div class="picks">${picks.map((r) => `<article class="pick"><h3>${esc(r.title)}</h3><p>${esc(r.why)}</p><p class="say">Say first: “${esc(r.hook.say)}”</p>${planRow(r, `p-${r.id}`)}</article>`).join("")}</div></section>` : ""}
+  ${picks.length ? `<section class="group"><header><h2>Next up, not planned yet</h2></header><div class="picks">${picks.map((r) => `<article class="pick"><h3>${esc(r.title)}</h3><p>${esc(r.why)}</p><p class="say">Say first: “${esc(r.hook.say)}”</p><button class="btn" data-act="dish" data-id="${r.id}">Script and shots</button>${planRow(r, `p-${r.id}`)}</article>`).join("")}</div></section>` : ""}
   <section class="group"><header><h2>Why these</h2></header><div class="card evidence"><ul class="bars" aria-label="Views for each reel">${D.views.map((v) => `<li><span>${esc(v.title)}</span><span class="bar"><i style="width:${Math.max(2, (v.n / top) * 80)}%"></i><b class="num">${v.n.toLocaleString("en-US")}</b></span></li>`).join("")}</ul>
   <ul class="says"><li><b>Nancy's meatloaf got ${(best.n / second.n).toFixed(1)} times the views of your next best reel.</b> It has a person's name, two flavors everybody knows, and you holding the whole thing up. One reel isn't proof, so the plan tries all three again.</li><li><b>Cookies are the test.</b> You have none on your page yet. The peanut butter ones are already filmed, so they go up first.</li><li class="small soft">Instagram views on ${short(nyDate(new Date(D.asOf)))}. ${D.followers} followers.</li></ul></div></section>
   <section class="group"><header><h2>All the ideas</h2></header><div class="chips" role="group" aria-label="Kind of dish">${[["all", "All"], ...Object.entries(KINDS)].map(([k, n]) => `<button class="btn" data-act="kind" data-id="${k}" aria-pressed="${ui.kind === k}">${n}</button>`).join("")}</div>
@@ -339,16 +352,37 @@ function ideasView() {
 }
 function idea(r) {
   const vote = get(`rec:${r.id}`);
-  return `<article class="card idea"><div><span class="tag">${KINDS[r.kind].replace(/s$/, "").replace("Sides and tray", "Side or tray")}</span></div><h3>${esc(r.title)}</h3><p>${esc(r.why)}</p>${r.by ? `<p class="small" style="color:#ffb27a;font-weight:600">${esc(r.by)}</p>` : ""}
+  return `<article class="card idea"><div><span class="tag">${kindOf(r)}</span></div><h3>${esc(r.title)}</h3><p>${esc(r.why)}</p>${r.by ? `<p class="small" style="color:#ffb27a;font-weight:600">${esc(r.by)}</p>` : ""}
   <dl class="facts" style="margin:0"><dt>Sells</dt><dd>${esc(r.sells)}</dd><dt>Time</dt><dd>${esc(r.time)}</dd></dl>
-  <details class="why" data-keep="${r.id}"><summary>How to open it, and what to buy${icon("down")}</summary><div>${hook(r)}<div><p class="sub">Shopping list</p><ul class="buy">${r.buy.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>${r.ref ? `<ul class="refs">${refCard(r.ref)}</ul>` : '<p class="small soft">No reel to copy here. It comes from your own menu.</p>'}</div></details>
+  <p class="small">“${esc(r.hook.say)}”</p><button class="btn" data-act="dish" data-id="${r.id}">Script and shots</button>
   <div class="foot"><div class="votes"><button class="btn" data-act="vote" data-id="${r.id}" data-to="${vote === "love" ? "" : "love"}" aria-pressed="${vote === "love"}">Love it</button><button class="btn" data-act="vote" data-id="${r.id}" data-to="pass">Not for me</button></div>${planRow(r, `s-${r.id}`)}</div></article>`;
+}
+
+// ---------------------------------------------------------------- one recommendation: the original beside his version
+
+const blanks = (t) => esc(t).replace(/\[[^\]]+\]/g, (m) => `<mark>${m}</mark>`);
+function openDish(id) {
+  const r = rec(id);
+  const s = D.scripts[id];
+  const c = cooks().find((x) => x.id === cookOf(id));
+  const v = c && voices().find((x) => x.items.includes(id));
+  const p = D.proposed.find((x) => x.item === id);
+  show(`<button class="btn close" data-act="close" aria-label="Close">✕</button><div class="rec" data-rec="${id}">
+  <header><h2 id="dialog-title">${esc(r.title)}</h2><p class="soft">${r.ref ? `Based on @${esc(r.ref.creator)}'s reel` : "From your own menu"}. ${r.shots.length} shots, ${length(s.seconds).toLowerCase()}.</p></header>
+  <div class="recbody"><aside>${r.ref ? `<h3 class="sub">The original</h3><div class="bigreel"><iframe src="https://www.instagram.com/reel/${esc(r.ref.id)}/embed/" title="Reel by @${esc(r.ref.creator)}" allow="encrypted-media; fullscreen" scrolling="no"></iframe></div><p class="small"><b>@${esc(r.ref.creator)}</b><br><span class="soft">${esc(r.ref.stat)}</span></p><p class="small"><b>What to copy:</b> ${esc(r.ref.take)}</p><a class="linkish" href="https://www.instagram.com/reel/${esc(r.ref.id)}/" target="_blank" rel="noopener noreferrer">Open on Instagram</a>` : ""}
+  <div><h3 class="sub">Why this one</h3><p class="small">${esc(r.why)}</p></div><dl class="facts" style="margin:0"><dt>Sells</dt><dd>${esc(r.sells)}</dd><dt>Time</dt><dd>${esc(r.time)}</dd></dl><div><h3 class="sub">Shopping list</h3><ul class="buy">${r.buy.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div></aside>
+  <section><h3 class="sub">Your version</h3><dl class="facts" style="margin:0 0 14px"><dt>Opens on</dt><dd>${esc(r.hook.open)}</dd><dt>On screen</dt><dd>${esc(r.hook.screen)}</dd></dl><button class="btn main" data-act="read" data-id="${id}">Open teleprompter</button>
+  <p class="small soft" style="margin-top:12px">Say it your way. Add your amounts as you pour.${r.shots.some((b) => b.say.includes("[")) ? " Fill in the parts in brackets." : ""}</p>
+  <ol class="beats">${r.shots.map((b, i) => `<li><p class="small soft num">Shot ${i + 1}, ${b.seconds}s</p><p class="what">${esc(b.what)}</p>${b.say ? `<p class="sayit">“${blanks(b.say)}”</p>` : '<p class="sayit soft">No words. Keep the sound.</p>'}<p class="small soft">${esc(b.how)}</p></li>`).join("")}</ol>
+  <div class="cap"><div class="freshhead"><h3 class="sub">Caption</h3><button class="linkish" data-act="copycap" data-id="${id}">Copy</button></div><p class="caption">${esc(r.caption)}</p></div></section></div>
+  <footer>${c ? `<p class="small soft">In the Planner. Film ${short(c.date)}${v ? `, voice ${short(v.date)}` : ""}${p ? `, post ${short(p.date)}` : ""}.</p>` : ""}${planRow(r, `r-${id}`)}</footer></div>`);
 }
 
 // ---------------------------------------------------------------- teleprompter
 
 let reading = null;
 function read(id) {
+  if (dialog.open) { const back = $("[data-rec]", dialog)?.dataset.rec; dialog.close(); if (back) return read(id), void (reading.back = back); }
   reading = { id, n: 0, size: +keep.read("flava:size") || 52, from: document.activeElement };
   $("#app").inert = true;
   $("#prompter").hidden = false;
@@ -361,12 +395,12 @@ function drawPrompter() {
   const end = reading.n >= s.lines.length;
   const say = (i) => (s.lines[i] ? (s.lines[i][1] === "(no line)" ? "Stay quiet on this one." : s.lines[i][1]) : "");
   el.style.setProperty("--size", `${reading.size}px`);
-  el.innerHTML = `<header><p>${esc(D.voice[reading.id].title)} <span class="soft num">${Math.min(reading.n + 1, s.lines.length)} of ${s.lines.length}</span></p><button class="btn" data-act="size" data-to="-6" aria-label="Smaller words">A−</button><button class="btn" data-act="size" data-to="6" aria-label="Bigger words">A+</button><button class="btn" data-act="stop">Close</button></header>
-  ${end ? `<div class="stage"><p class="now">That's the whole script.</p><p class="next">Send the voice memo to Archive.</p></div><footer><button class="btn" data-act="line" data-to="-99">Read it again</button><button class="btn main" data-act="finish">Mark recorded</button></footer>`
+  el.innerHTML = `<header><p>${esc(nameOf(reading.id))} <span class="soft num">${Math.min(reading.n + 1, s.lines.length)} of ${s.lines.length}</span></p><button class="btn" data-act="size" data-to="-6" aria-label="Smaller words">A−</button><button class="btn" data-act="size" data-to="6" aria-label="Bigger words">A+</button><button class="btn" data-act="stop">Close</button></header>
+  ${end ? `<div class="stage"><p class="now">That's the whole script.</p><p class="next">${rec(reading.id) && !get(`vo:${reading.id}`) ? "Film the shots first. Record your voice once Archive sends the cut." : "Send the voice memo to Archive."}</p></div><footer><button class="btn" data-act="line" data-to="-99">Read it again</button><button class="btn main" data-act="finish">Mark recorded</button></footer>`
     : `<button class="stage" data-act="line" data-to="1" aria-label="Next line"><span class="see">On screen: ${esc(s.lines[reading.n][0])}</span><span class="now" aria-live="polite">${esc(say(reading.n))}</span><span class="next">${esc(say(reading.n + 1))}</span></button><footer><button class="btn" data-act="line" data-to="-1" ${reading.n ? "" : "disabled style='cursor:default'"}>Back</button><button class="btn main" data-act="line" data-to="1">Next line</button></footer>`}`;
 }
 function line(by) { reading.n = Math.max(0, Math.min(D.scripts[reading.id].lines.length, reading.n + by)); drawPrompter(); ($("#prompter .stage[data-act]") || $("#prompter [data-act=finish]")).focus(); }
-function stop() { const from = reading?.from; reading = null; $("#prompter").hidden = true; $("#app").inert = false; from?.isConnected && from.focus(); }
+function stop() { const { from, back } = reading || {}; reading = null; $("#prompter").hidden = true; $("#app").inert = false; if (back) openDish(back); else from?.isConnected && from.focus(); }
 
 // ---------------------------------------------------------------- page
 
@@ -399,7 +433,7 @@ addEventListener("resize", () => { if (D && innerWidth !== wide) { wide = innerW
 function picks() {
   const say = (s) => D.review.filter((r) => status(r.id) === s).map((r) => r.title);
   const votes = (v) => D.recs.filter((r) => get(`rec:${r.id}`) === v).map((r) => r.title);
-  const lines = [["Approved", say("approved")], ["Don't use", say("x")], ["Changes", D.review.filter((r) => get(`n:${r.id}`)).map((r) => `${r.title}: ${get(`n:${r.id}`)}`)], ["Voice recorded", Object.keys(D.voice).filter((i) => get(`vo:${i}`)).map((i) => D.voice[i].title)], ["Love", votes("love")], ["Not for me", votes("pass")], ["Cook days", cooks().map((c) => `${short(c.date)}: ${c.dishes.map((d) => d.title).join(", ") || "open"}`)]];
+  const lines = [["Approved", say("approved")], ["Don't use", say("x")], ["Changes", D.review.filter((r) => get(`n:${r.id}`)).map((r) => `${r.title}: ${get(`n:${r.id}`)}`)], ["Voice recorded", Object.keys(D.scripts).filter((i) => get(`vo:${i}`)).map((i) => nameOf(i))], ["Love", votes("love")], ["Not for me", votes("pass")], ["Cook days", cooks().map((c) => `${short(c.date)}: ${c.dishes.map((d) => d.title).join(", ") || "open"}`)]];
   return `Flava dashboard, ${short(today())}\n${lines.filter(([, l]) => l.length).map(([t, l]) => `\n${t}\n${l.map((x) => `- ${x}`).join("\n")}`).join("\n")}`;
 }
 function ics() {
@@ -407,7 +441,7 @@ function ics() {
   const t = (s) => s.replace(/([,;\\])/g, "\\$1");
   const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
   const ev = (id, from, to, title, about) => ["BEGIN:VEVENT", `UID:flava-${id}@flavacatering.us`, `DTSTAMP:${stamp}`, `DTSTART;TZID=${NY}:${from}`, `DTEND;TZID=${NY}:${to}`, `SUMMARY:${t(title)}`, `DESCRIPTION:${t(about)}`, "END:VEVENT"];
-  const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Archive Studios//Flava//EN", ...cooks().filter((c) => c.date >= today() && c.dishes.length).flatMap((c) => ev(c.id, z(c.date, c.from), z(c.date, c.to), `Cook and film: ${c.dishes.map((d) => d.title).join(" + ")}`, "Shot list and shopping list are in the dashboard.")), ...voices().filter((v) => v.date >= today()).flatMap((v) => ev(v.id, z(v.date, 1140), z(v.date, 1170), `Record voiceovers: ${v.items.map((i) => D.voice[i].title).join(", ")}`, "Scripts are in the dashboard.")), "END:VCALENDAR"].join("\r\n");
+  const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Archive Studios//Flava//EN", ...cooks().filter((c) => c.date >= today() && c.dishes.length).flatMap((c) => ev(c.id, z(c.date, c.from), z(c.date, c.to), `Cook and film: ${c.dishes.map((d) => d.title).join(" + ")}`, "Shot list and shopping list are in the dashboard.")), ...voices().filter((v) => v.date >= today()).flatMap((v) => ev(v.id, z(v.date, 1140), z(v.date, 1170), `Record voiceovers: ${v.items.map((i) => nameOf(i)).join(", ")}`, "Scripts are in the dashboard.")), "END:VCALENDAR"].join("\r\n");
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([body], { type: "text/calendar" })), download: "flava-cook-days.ics" });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -421,6 +455,8 @@ async function off(id) {
 }
 
 const ACT = {
+  dish: (b) => openDish(b.dataset.id),
+  copycap: async (b) => { try { await navigator.clipboard.writeText(rec(b.dataset.id).caption); toast("Caption copied"); } catch { toast("Press and hold the caption to copy it"); } },
   watch: (b) => openVideo(b.dataset.id), change: (b) => openChange(b.dataset.id), post: (b) => openPost(b.dataset.id), close: () => dialog.close(),
   decide: async (b) => {
     const { id, to } = b.dataset;
@@ -437,8 +473,8 @@ const ACT = {
   finish: () => { const { id } = reading; stop(); void put(`vo:${id}`, 1, "Marked recorded"); },
   kind: (b) => { ui.kind = b.dataset.id; render(); },
   vote: async (b) => { const { id, to } = b.dataset; const planned = to === "pass" && cookOf(id); if (await put(`rec:${id}`, to || null, { love: "Moved up", pass: planned ? "Taken off the plan too" : "Moved to Not for you" }[to]) && planned) await off(id); },
-  on: async (b) => { const { id, from } = b.dataset; const to = $(`#${CSS.escape(from)}`).value; const c = cooks().find((x) => x.id === to); if (get(`rm:${id}`) && !(await put(`rm:${id}`, null))) return; await put(`add:${id}`, to, `Added to ${short(c.date)}`); },
-  off: async (b) => { if (await off(b.dataset.id)) toast("Taken off the plan"); },
+  on: async (b) => { const { id, from } = b.dataset; const to = $(`#${CSS.escape(from)}`).value; const c = cooks().find((x) => x.id === to); if (get(`rm:${id}`) && !(await put(`rm:${id}`, null))) return; await put(`add:${id}`, to, `Added to ${short(c.date)}`); if ($(`[data-rec="${id}"]`, dialog)) openDish(id); },
+  off: async (b) => { const { id } = b.dataset; if (await off(id)) toast("Taken off the plan"); if ($(`[data-rec="${id}"]`, dialog)) openDish(id); },
   ics, copy: async () => { try { await navigator.clipboard.writeText(picks()); toast("Copied. Paste it in a text to Archive"); } catch { show(`<div class="simple"><h2 id="dialog-title">Your picks</h2><p class="caption">${esc(picks())}</p><button class="btn" data-act="close">Close</button></div>`); } },
 };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (!b || b.disabled) return; if (b.tagName !== "A") e.preventDefault(); void ACT[b.dataset.act]?.(b); });
@@ -456,7 +492,7 @@ document.addEventListener("submit", async (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (!reading) { if (e.key === "Escape") $(".peek")?.remove(); return; }
-  if (e.key === "Escape") stop();
+  if (e.key === "Escape") { e.preventDefault(); setTimeout(stop); } // after the key, or it closes the recommendation behind it too
   else if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); line(1); } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); line(-1); }
 });
 document.addEventListener("pointerover", (e) => { const c = e.pointerType === "mouse" && e.target.closest?.(".block.film") && e.target.closest("[data-peek]"); if (c && c.dataset.peek && !$(".peek")) peek(c); });
