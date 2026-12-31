@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f3f8b">
+<title>Flava Catering dashboard</title>
+<link rel="icon" href="/dashboard/icon.png">
+<link rel="apple-touch-icon" href="/dashboard/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="/dashboard/app.css">
+</head>
+<body>
+<div id="app" class="shell" hidden>
+  <aside class="side">
+    <a class="logo" href="#review" aria-label="Flava Catering dashboard"><img src="/dashboard/logo.webp" alt="Flava, with Chef Suga" width="480" height="475"><span><em>Flava </em>Catering</span></a>
+    <nav id="nav" aria-label="Dashboard"></nav>
+    <p class="by">Made by Archive Studios</p>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div id="banner"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="gate" class="gate" hidden>
+  <form id="gateform">
+    <img src="/dashboard/logo.webp" alt="Flava, with Chef Suga" width="480" height="475">
+    <h1>Open your dashboard</h1>
+    <p id="gatewhy">Use the private link Archive sent you, or paste it here.</p>
+    <label for="gatekey">Private link</label>
+    <input id="gatekey" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn main" type="submit">Open dashboard</button>
+  </form>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div id="prompter" class="prompter" role="dialog" aria-modal="true" aria-label="Teleprompter" hidden></div>
+<p id="toast" class="toast" role="status" aria-live="polite"></p>
+<noscript>This dashboard needs JavaScript.</noscript>
+<script type="module" src="/dashboard/app.js"></script>
+</body>
+</html>
