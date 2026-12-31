@@ -21,9 +21,10 @@ const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 
 let D = null; // the opened plan
 let proof = "";
+let dataKey = ""; // lets the server read the same sealed plan, so it knows what to queue
 const LOCAL = "flava:decisions";
 const KEYNAME = "flava:key";
-const S = { store: false, state: {}, posts: null, saving: new Set() };
+const S = { asked: false, store: false, queue: false, state: {}, posts: null, videos: {}, saving: new Set() };
 const ui = { month: null, day: null, kind: "all", cook: null };
 const keep = { read: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, write: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const get = (k) => S.state[k];
@@ -36,21 +37,28 @@ async function unlock(key) {
   const file = await fetch("/dashboard/data.enc", { cache: "no-cache" });
   if (!file.ok) throw new Error("offline");
   const sealed = new Uint8Array(await file.arrayBuffer());
-  const k = await crypto.subtle.importKey("raw", await sha(`flava-data:${key}`), "AES-GCM", false, ["decrypt"]);
+  const raw = await sha(`flava-data:${key}`);
+  const k = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
   let plain;
   try { plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: sealed.slice(0, 12) }, k, sealed.slice(12)); } catch { throw new Error("wrong"); }
-  proof = [...(await sha(`flava-api:${key}`))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const hex = (a) => [...a].map((b) => b.toString(16).padStart(2, "0")).join("");
+  proof = hex(await sha(`flava-api:${key}`));
+  dataKey = hex(raw);
   return JSON.parse(new TextDecoder().decode(plain));
 }
-const api = (method, body) => fetch("/api/flava", { method, headers: { "x-flava-proof": proof, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body) });
+const api = (method, body) => fetch("/api/flava", { method, headers: { "x-flava-proof": proof, "x-flava-data": dataKey, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body) });
 const localState = () => { try { return JSON.parse(keep.read(LOCAL)) || {}; } catch { return {}; } };
 
 async function sync() {
   let r;
-  try { const res = await api("GET"); if (!res.ok) throw 0; r = await res.json(); } catch { return false; }
+  try { const res = await api("GET"); if (!res.ok) throw 0; r = await res.json(); } catch { const first = !S.asked; S.asked = true; return first; }
+  const first = !S.asked;
+  S.asked = true;
   if (S.saving.size) return false;
-  const before = JSON.stringify([S.store, S.state, S.posts]);
+  const before = JSON.stringify([S.store, S.queue, S.state, S.posts]);
   S.store = !!r.store;
+  S.queue = !!r.queue;
+  S.videos = r.videos || {};
   S.posts = Array.isArray(r.posts) ? r.posts : null;
   if (S.store) {
     // Anything tapped before saving was connected goes up once.
@@ -58,22 +66,30 @@ async function sync() {
     const missing = Object.entries(mine).filter(([k]) => !(k in r.state));
     S.state = { ...r.state, ...Object.fromEntries(missing) };
     let all = true;
-    for (const [key, value] of missing) all = (await api("POST", { key, value }).then((x) => x.ok, () => false)) && all;
+    for (const [key, value] of missing) {
+      const saved = await api("POST", { key, value }).then((x) => (x.ok ? x.json() : null), () => null);
+      if (saved?.state) S.state = { ...Object.fromEntries(missing), ...saved.state }; else all = false;
+    }
     if (all) keep.write(LOCAL, null);
   }
-  return before !== JSON.stringify([S.store, S.state, S.posts]);
+  return first || before !== JSON.stringify([S.store, S.queue, S.state, S.posts]);
 }
 
 /** Saves one decision. It shows right away, and goes back if it couldn't be saved. */
-async function put(key, value, said) {
+async function put(key, value, said) { // `said` is the message, or a function that writes it once it's saved
   const old = S.state[key];
   if (value === null) delete S.state[key]; else S.state[key] = value;
   render();
-  if (!S.store) { keep.write(LOCAL, JSON.stringify(S.state)); if (said) toast(said); return true; }
+  if (!S.store) { keep.write(LOCAL, JSON.stringify(S.state)); if (said) toast(typeof said === "function" ? said() : said); return true; }
   S.saving.add(key);
   const r = await api("POST", { key, value }).catch(() => null);
   S.saving.delete(key);
-  if (r?.ok) { if (said) toast(said); return true; }
+  if (r?.ok) {
+    const now = await r.json().catch(() => null);
+    if (now?.state && !S.saving.size) { S.state = now.state; render(); if (key.startsWith("d:")) void sync().then((moved) => moved && !dialog.open && render()); }
+    if (said) toast(typeof said === "function" ? said() : said);
+    return true;
+  }
   if (old === undefined) delete S.state[key]; else S.state[key] = old;
   render();
   toast((await r?.json().catch(() => null))?.error || "That didn't save. Check your connection and try again.");
@@ -89,14 +105,21 @@ const cookOf = (id) => { if (get(`rm:${id}`)) return null; return get(`add:${id}
 const cooks = () => D.plan.cooks.map((c) => ({ ...c, date: get(`mv:${c.id}`) || c.date, dishes: D.recs.filter((r) => cookOf(r.id) === c.id) })).sort((a, b) => a.date.localeCompare(b.date));
 const voices = () => D.plan.voices.map((v) => ({ ...v, date: get(`mv:${v.id}`) || v.date, items: v.items.filter((i) => !rec(i) || cookOf(i)) })).filter((v) => v.items.length);
 const status = (id) => get(`d:${id}`)?.s || "pending";
+/** When an approved reel goes up, once it's in the queue. */
+const queued = (id) => { const p = get(`p:${id}`); return p?.id && p.at ? new Date(p.at) : null; };
+const when = (d) => `${nice(nyDate(d), { weekday: "short", month: "short", day: "numeric" })} at ${nyTime(d)}`;
+const goes = (r) => { const q = queued(r.id); const s = status(r.id); return !r.post ? "No sound yet" : q ? `${q < new Date() ? "Posted" : "Posts"} ${when(q)}` : s === "approved" ? "Approved. Archive is putting it in the queue" : s === "x" ? "Won't be posted" : r.post >= today() ? `Posts ${nice(r.post, { weekday: "short", month: "short", day: "numeric" })} if you approve` : "Posts on the next open day if you approve"; };
 const pending = () => D.review.filter((r) => status(r.id) === "pending").length;
 /** Everything on the posting calendar: what Postiz has, then the days Archive proposes. */
 function posts() {
-  const known = new Map(D.posts.map((p) => [p.id, p]));
+  const known = new Map([...D.posts.map((p) => [p.id, p]), ...D.review.filter((r) => get(`p:${r.id}`)?.id).map((r) => [get(`p:${r.id}`).id, { title: r.title, poster: r.poster, video: S.videos[r.id] ? { mp4: S.videos[r.id] } : null }])]);
   const live = S.posts ? [...S.posts.map((p) => ({ ...p, ...(known.has(p.id) ? { title: known.get(p.id).title, poster: known.get(p.id).poster, video: known.get(p.id).video, views: known.get(p.id).views } : { video: p.mp4 ? { mp4: p.mp4 } : null }) })), ...D.posts.filter((p) => p.dateOnly)] : D.posts;
-  const real = live.map((p) => { const d = new Date(p.at); return { ...p, date: nyDate(d), time: p.dateOnly ? "" : nyTime(d) }; });
+  // Queued a moment ago, or Postiz isn't answering: show it from what was saved.
+  const seen = new Set(live.map((p) => p.id));
+  const fresh = D.review.filter((r) => queued(r.id) && !seen.has(get(`p:${r.id}`).id) && queued(r.id) > new Date()).map((r) => ({ id: get(`p:${r.id}`).id, at: get(`p:${r.id}`).at, state: "scheduled", ...known.get(get(`p:${r.id}`).id), caption: r.caption }));
+  const real = [...live, ...fresh].map((p) => { const d = new Date(p.at); return { ...p, date: nyDate(d), time: p.dateOnly ? "" : nyTime(d) }; });
   const taken = new Set(real.map((p) => p.date));
-  const ideas = D.proposed.filter((p) => p.date >= today() && !taken.has(p.date) && status(p.item) !== "x" && (!rec(p.item) || cookOf(p.item))).map((p) => ({ ...p, id: `plan-${p.item}`, state: "proposed", approved: status(p.item) === "approved" }));
+  const ideas = D.proposed.filter((p) => p.date >= today() && !taken.has(p.date) && !queued(p.item) && status(p.item) !== "x" && (!rec(p.item) || cookOf(p.item))).map((p) => ({ ...p, id: `plan-${p.item}`, state: "proposed", approved: status(p.item) === "approved" }));
   return [...real, ...ideas].sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -119,14 +142,15 @@ function decide(r) {
 function reviewCard(r) {
   const note = get(`n:${r.id}`);
   return `<article class="card rev ${status(r.id)}"><button class="cover" data-act="watch" data-id="${r.id}" aria-label="Watch ${esc(r.title)}"><img src="${r.poster}" alt=""><span class="play">${icon("play")}${esc(r.length)}</span></button>
-  <div class="body"><div>${statusTag(status(r.id))}</div><h3>${esc(r.title)}</h3><p class="small soft">${r.post ? `Posts ${nice(r.post, { weekday: "short", month: "short", day: "numeric" })}` : "No sound yet"}</p>${note ? `<p class="small">Your note: ${esc(note)}</p>` : ""}</div>
+  <div class="body"><div>${statusTag(status(r.id))}</div><h3>${esc(r.title)}</h3><p class="small soft">${goes(r)}</p>${note ? `<p class="small">Your note: ${esc(note)}</p>` : ""}</div>
   <div class="acts">${decide(r)}</div><button class="linkish change" data-act="change" data-id="${r.id}">${note ? "Edit your note" : "Ask for a change"}</button></article>`;
 }
+const player = (r) => S.videos[r.id] ? `<video src="${esc(S.videos[r.id])}" poster="${r.poster}" controls playsinline autoplay preload="auto"></video>` : r.video ? `<iframe src="${esc(r.video.embed)}" title="${esc(r.title)}" allow="autoplay; fullscreen" allowfullscreen></iframe>` : '<p class="empty">This video is still loading. Close it and try again in a moment.</p>';
 function openVideo(id) {
   const r = D.review.find((x) => x.id === id);
-  show(`<button class="btn close" data-act="close" aria-label="Close">✕</button><div class="dl"><div class="vid"><iframe src="${esc(r.video.embed)}" title="${esc(r.title)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
-  <div class="info"><h2 id="dialog-title">${esc(r.title)}</h2><div data-tag>${statusTag(status(id))}</div><p class="soft">${esc(r.note)}</p>${r.post ? `<p>Posts <b>${nice(r.post)}</b> at ${D.proposed.find((p) => p.item === id)?.time || ""}</p>` : ""}${r.caption ? `<div><p class="sub">Caption</p><p class="caption">${esc(r.caption)}</p></div>` : ""}
-  <div class="rev"><div class="acts" style="padding:0" data-decide>${decide(r)}</div></div><button class="linkish" data-act="change" data-id="${id}">Ask for a change</button><a class="small soft" href="${esc(r.video.open)}" target="_blank" rel="noopener noreferrer">Video not playing? Open it in Drive</a></div></div>`);
+  show(`<button class="btn close" data-act="close" aria-label="Close">✕</button><div class="dl"><div class="vid" data-vid="${id}">${player(r)}</div>
+  <div class="info"><h2 id="dialog-title">${esc(r.title)}</h2><div data-tag>${statusTag(status(id))}</div><p class="soft">${esc(r.note)}</p>${r.post ? `<p data-when><b>${goes(r)}</b></p>` : ""}${r.caption ? `<div><p class="sub">Caption</p><p class="caption">${esc(r.caption)}</p></div>` : ""}
+  <div class="rev"><div class="acts" style="padding:0" data-decide>${decide(r)}</div></div><button class="linkish" data-act="change" data-id="${id}">Ask for a change</button>${r.video ? `<a class="small soft" href="${esc(r.video.open)}" target="_blank" rel="noopener noreferrer">Video not playing? Open it in Drive</a>` : ""}</div></div>`);
 }
 function openChange(id) {
   const r = D.review.find((x) => x.id === id);
@@ -357,7 +381,7 @@ let drawn = "";
 function render() {
   const r = route();
   $("#nav").innerHTML = TABS.map(([id, name]) => `<a class="tab" href="#${id}" ${r.tab === id ? 'aria-current="page"' : ""}>${icon(id === "ideas" ? "cook" : id)}<span>${name}</span>${id === "review" && pending() ? `<b aria-label="${pending()} waiting">${pending()}</b>` : ""}</a>`).join("");
-  $("#banner").innerHTML = S.store ? "" : `<div class="notice"><span>Your taps are saved on this device only for now. When you're done, copy your picks and text them to Archive.</span><button class="btn" data-act="copy">Copy my picks</button></div>`;
+  $("#banner").innerHTML = S.store || !S.asked ? "" : `<div class="notice"><span>Your taps are saved on this device only for now. When you're done, copy your picks and text them to Archive.</span><button class="btn" data-act="copy">Copy my picks</button></div>`;
   const view = $("#view");
   const open = [...view.querySelectorAll("details[data-keep][open]")].map((d) => d.dataset.keep);
   const f = document.activeElement;
@@ -401,8 +425,8 @@ const ACT = {
   decide: async (b) => {
     const { id, to } = b.dataset;
     const again = status(id) === to;
-    const saved = put(`d:${id}`, again ? null : { s: to, at: new Date().toISOString() }, again ? "Back to waiting" : to === "approved" ? "Approved" : "Marked not to use");
-    const redraw = () => { const box = $("[data-decide]", dialog); if (box) { box.innerHTML = decide(D.review.find((r) => r.id === id)); $("[data-tag]", dialog).innerHTML = statusTag(status(id)); } };
+    const saved = put(`d:${id}`, again ? null : { s: to, at: new Date().toISOString() }, again ? "Back to waiting" : to === "approved" ? () => (queued(id) ? `Approved. It posts ${when(queued(id))}` : "Approved") : "Marked not to use");
+    const redraw = () => { const box = $("[data-decide]", dialog); if (box) { box.innerHTML = decide(D.review.find((r) => r.id === id)); $("[data-tag]", dialog).innerHTML = statusTag(status(id)); const w = $("[data-when] b", dialog); if (w) w.textContent = goes(D.review.find((r) => r.id === id)); } };
     redraw(); await saved; redraw();
   },
   month: (b) => { const d = new Date(`${ui.month}-15T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + +b.dataset.to); ui.month = d.toISOString().slice(0, 7); render(); $(`[data-act=month][data-to="${b.dataset.to}"]`)?.focus(); },
@@ -422,7 +446,13 @@ document.addEventListener("change", (e) => { const m = e.target.dataset?.move; i
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (e.target.id === "gateform") return void start($("#gatekey").value.trim().replace(/^.*#k=/, ""));
-  if (e.target.dataset.form === "change") { const { id } = e.target.dataset; const text = $("#note").value.trim(); if (await put(`n:${id}`, text || null, text ? "Note saved" : "Note removed")) dialog.close(); }
+  if (e.target.dataset.form === "change") { const { id } = e.target.dataset; const text = $("#note").value.trim(); 
+    // A finished reel with a change asked for shouldn't go up as it is.
+    const hold = text && text !== get(`n:${id}`) && status(id) === "approved" && D.review.find((r) => r.id === id).post;
+    if (!(await put(`n:${id}`, text || null, text ? (hold ? null : "Note saved") : "Note removed"))) return;
+    dialog.close();
+    if (hold) await put(`d:${id}`, null, "Note saved. It won't post until you approve it again");
+  }
 });
 document.addEventListener("keydown", (e) => {
   if (!reading) { if (e.key === "Escape") $(".peek")?.remove(); return; }
